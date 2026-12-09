@@ -83,13 +83,13 @@
     },
     {
       "path": "App/AppStore.swift",
-      "bytes": 26555,
-      "sha256": "08bca1cea75a27a48fdaf8b83b5f4a020fc4d76fe04f66edb8d62992bbc7a895"
+      "bytes": 26825,
+      "sha256": "569d5d07f3e1f5daaaa5b321b13f0919df85284f7cf311760fd1fcc1a5f17483"
     },
     {
       "path": "App/DeviceModel.swift",
-      "bytes": 36451,
-      "sha256": "885dd278303fa1cd6f25d8f11522265ab0591da796b7996d8c0981a93e89df41"
+      "bytes": 38159,
+      "sha256": "39190dd2fdd6adfeb7a38d71e1bfd79da6c462473b8499fa6b10b546f4413379"
     },
     {
       "path": "App/HealthDataModel.swift",
@@ -398,8 +398,8 @@
     },
     {
       "path": "App/WorkoutRecorder.swift",
-      "bytes": 11162,
-      "sha256": "ab4a9bcafbd39c4b137106428f4dd793f7b2045c8b5451f3664c191b6672301a"
+      "bytes": 11581,
+      "sha256": "a45a2210e39a62517af784ebd79425adf36a71ad4d8c7228a21266436fbe3a4f"
     },
     {
       "path": "Build IPA.command",

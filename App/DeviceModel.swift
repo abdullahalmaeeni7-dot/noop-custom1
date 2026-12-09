@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UIKit
 @preconcurrency import CoreBluetooth
 import WHOOPCore
 
@@ -77,7 +78,13 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
     private var active: CBPeripheral?
     var isConnecting: Bool { active != nil && connectedName == nil }
     private var broadScan = false
-    private var attemptedAutomaticStream = false
+    /// Automatic stream requests made on the current connection. A request that times
+    /// out or fails in transport is retried; an explicit device refusal is not.
+    private var automaticStreamAttempts = 0
+    private static let maximumAutomaticStreamAttempts = 3
+    /// Keeps the app running briefly while a reconnected strap restarts its stream.
+    /// Without it, iOS can suspend the app before the request timeout or retry runs.
+    private var streamBackgroundTask = UIBackgroundTaskIdentifier.invalid
     private var reconnectDelay = 2.0
     private var waitingForSavedDevice = false
     private var pendingScan = false
@@ -283,8 +290,11 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
         reconnectDelay = min(60, delay * 2)
         status = "Waiting for your saved tracker to come back in range…"
         // Submit the first system-managed reconnect immediately, while the
-        // disconnect callback still has background execution time.
-        if delay == 2 { reconnectSavedDevice(); return }
+        // disconnect callback still has background execution time. iOS does not
+        // run timers while the app is suspended, so a delayed retry would wait
+        // until the app is reopened. In the background, resubmit at once: the
+        // system holds a pending connection without a timeout.
+        if delay == 2 || UIApplication.shared.applicationState != .active { reconnectSavedDevice(); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, self.connectionToken == token, !self.isScanning, !self.pendingScan else { return }
             self.reconnectSavedDevice()
@@ -453,6 +463,7 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
         do {
             let bytes = try session.begin()
             customSession = session
+            beginStreamBackgroundTime()
             updateCustomAvailability()
             status = "Requesting a device connection check…"
             if writeCustom(bytes) { scheduleRequestTimeout() }
@@ -504,18 +515,22 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
             guard let self, self.requestTimeoutToken == token, self.customSession?.isWaiting == true else { return }
             self.customSession?.expire(); self.updateCustomAvailability()
             self.status = "The device did not confirm the request. Try reconnecting or heart-rate broadcasting."
+            self.startStreamIfReady()
         }
     }
     private func startStreamIfReady() {
         updateCustomAvailability()
-        guard canStartCustomStream, !attemptedAutomaticStream else { return }
-        attemptedAutomaticStream = true
+        guard canStartCustomStream, automaticStreamAttempts < Self.maximumAutomaticStreamAttempts else { return }
+        if case .failed(let failure) = customSession?.state, failure == .rejected || failure == .unsupported { return }
+        automaticStreamAttempts += 1
+        if automaticStreamAttempts > 1 { status = "Retrying the live heart-rate request…" }
         startCustomStream()
     }
     private func updateCustomAvailability() {
         canDownloadHistory = !isDownloadingHistory && historyAppStore != nil && customSession?.state == .streaming &&
             customCommandCharacteristic?.properties.contains(.write) == true && requiredNotifications.isSubset(of: readyNotifications)
         startingCustomStream = customSession?.isWaiting ?? false
+        if !startingCustomStream { endStreamBackgroundTime() }
         canStartCustomStream = connectedName != nil && customCommandCharacteristic != nil &&
             requiredNotifications.count == 3 && requiredNotifications.isSubset(of: readyNotifications) &&
             (customSession?.canBegin ?? false)
@@ -528,8 +543,22 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
         isDownloadingHistory = false; canDownloadHistory = false; historyTransfer = nil
         customDecoders = [:]; customSession = nil; customCommandCharacteristic = nil; heartRateToken = UUID()
         requiredNotifications = []; readyNotifications = []; requestTimeoutToken = UUID()
-        attemptedAutomaticStream = false
+        automaticStreamAttempts = 0
         startingCustomStream = false; canStartCustomStream = false
+        endStreamBackgroundTime()
+    }
+
+    private func beginStreamBackgroundTime() {
+        guard streamBackgroundTask == .invalid else { return }
+        streamBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Restart tracker heart rate") { [weak self] in
+            self?.endStreamBackgroundTime()
+        }
+    }
+
+    private func endStreamBackgroundTime() {
+        guard streamBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(streamBackgroundTask)
+        streamBackgroundTask = .invalid
     }
     private var restoredArchiveGeneration: UUID?
 

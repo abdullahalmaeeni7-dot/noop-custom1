@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UIKit
 import WHOOPCore
 
 /// A foreground recorder. Device timestamps use receipt time; strap epoch is not inferred.
@@ -122,6 +123,13 @@ final class DailyTrackerRecorder: ObservableObject {
     private var firstPendingAt: Date?
     private var lastSaveAttempt = Date.distantPast
     private static let bufferWindow: TimeInterval = 7 * 24 * 60 * 60
+    /// Each save rewrites the whole data file. While the phone is locked, saving
+    /// every 15 seconds overnight costs enough energy for iOS to end the app,
+    /// which stops collection. Disconnects, off-body events and leaving the app
+    /// still save immediately.
+    private var saveInterval: TimeInterval {
+        UIApplication.shared.applicationState == .background ? 60 : 15
+    }
 
     func bind(_ device: DeviceModel, to store: AppStore, manualRecorder: WorkoutRecorder) {
         guard subscriptions.isEmpty else { return }
@@ -201,7 +209,7 @@ final class DailyTrackerRecorder: ObservableObject {
                 }
                 if detectedActivity != detector.activity { detectedActivity = detector.activity }
             }
-            if now.timeIntervalSince(lastSaveAttempt) >= 15 { flush() }
+            if now.timeIntervalSince(lastSaveAttempt) >= saveInterval { flush() }
         } catch {
             // A duplicate or nonfinite reading must never extend a detected activity.
         }

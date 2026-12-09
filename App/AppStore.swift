@@ -128,7 +128,10 @@ final class AppStore: ObservableObject {
     }
 
     func refreshTrackerAnalysis() {
-        guard !isLoadingSavedData else { return }
+        // Overnight saves arrive while the app is in the background. Recomputing
+        // every saved day after each one wastes the background budget; the app
+        // recalculates when it becomes active again.
+        guard !isLoadingSavedData, UIApplication.shared.applicationState != .background else { return }
         analysisTask?.cancel()
         let generation = UUID()
         analysisGeneration = generation
