@@ -72,6 +72,10 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
     private var readyNotifications: Set<CBUUID> = []
     private var requestTimeoutToken = UUID()
     private var heartRateToken = UUID()
+    private var restoredPeripheralNeedsDiscovery = false
+    /// Last time a live heart-rate reading or stream restart happened on this connection.
+    private var lastLiveHeartRateAt: Date?
+    private var lastStreamRestartAt = Date.distantPast
     private var customDecoders: [CBUUID: WhoopFrameDecoder] = [:]
     private lazy var central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionRestoreIdentifierKey: "local.whoop.tracker.central"])
     private var discovered: [UUID: CBPeripheral] = [:]
@@ -210,7 +214,10 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
         peripheral.delegate = self
         if peripheral.state == .connected {
             connectedName = peripheral.name ?? "Sensor"
-            peripheral.discoverServices(scanServices)
+            // iOS restores state before Bluetooth reports powered on. A GATT request
+            // made now is dropped, so discovery waits for the powered-on callback.
+            if central.state == .poweredOn { peripheral.discoverServices(scanServices) }
+            else { restoredPeripheralNeedsDiscovery = true }
             status = "Restored tracker connection. Waiting for fresh heart rate…"
         } else if peripheral.state == .connecting { status = "Restoring tracker connection…" }
         else { active = nil; reconnectSavedDevice() }
@@ -226,13 +233,17 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
             isScanning = false
             connectedName = nil
             active = nil
+            restoredPeripheralNeedsDiscovery = false
             discovered.removeAll()
             resetCustomState()
         default: break
         }
         switch central.state {
         case .poweredOn:
-            if pendingScan { startScan() }
+            if restoredPeripheralNeedsDiscovery, let active, active.state == .connected {
+                restoredPeripheralNeedsDiscovery = false
+                active.discoverServices(scanServices)
+            } else if pendingScan { startScan() }
             else if active == nil { reconnectSavedDevice() }
         case .poweredOff:
             status = "Bluetooth is off. Turn it on to connect a sensor."
@@ -405,6 +416,7 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
                     status = "Receiving WHOOP live heart rate."
                 }
             }
+            restartStalledStreamIfNeeded()
             if Date().timeIntervalSince(lastStatsPublished) >= 0.5 {
                 validFrames = receivedFrameTotal; historicalFrames = receivedHistoryTotal; lastHistoryRecord = latestHistoryRecord; lastStatsPublished = Date()
             }
@@ -446,6 +458,7 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
 
     private func publishHeartRate(_ bpm: Double) {
         let received = Date()
+        lastLiveHeartRateAt = received
         heartRate = bpm
         heartRateReceivedAt = received
         heartRateSamples.send(HeartRateSample(timestamp: received, bpm: bpm, trackerContactReading: wearState == .onBody ? true : nil, trackerRecorded: true))
@@ -497,6 +510,7 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
                 requestTimeoutToken = UUID()
                 switch session.state {
                 case .streaming:
+                    lastLiveHeartRateAt = Date()
                     status = "The device accepted live heart rate. Waiting for readings…"
                     syncStoredReadingsIfDue()
                 case .failed(.unsupported): status = "This device doesn’t support the request. Try heart-rate broadcasting instead."
@@ -517,6 +531,19 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
             self.status = "The device did not confirm the request. Try reconnecting or heart-rate broadcasting."
             self.startStreamIfReady()
         }
+    }
+    /// The strap can stay connected and keep sending other packets after its live
+    /// heart-rate stream stops. Ask again, at most every five minutes, while worn.
+    private func restartStalledStreamIfNeeded() {
+        guard let session = customSession, session.state == .streaming, wearState != .offBody,
+              !isDownloadingHistory, let last = lastLiveHeartRateAt else { return }
+        let now = Date()
+        guard now.timeIntervalSince(last) >= 90, now.timeIntervalSince(lastStreamRestartAt) >= 300 else { return }
+        lastStreamRestartAt = now
+        customSession = WhoopLiveSession(generation: session.generation)
+        automaticStreamAttempts = 0
+        status = "Live heart rate stopped. Asking the tracker to resume…"
+        startStreamIfReady()
     }
     private func startStreamIfReady() {
         updateCustomAvailability()
@@ -544,6 +571,7 @@ final class DeviceModel: NSObject, ObservableObject, @preconcurrency CBCentralMa
         customDecoders = [:]; customSession = nil; customCommandCharacteristic = nil; heartRateToken = UUID()
         requiredNotifications = []; readyNotifications = []; requestTimeoutToken = UUID()
         automaticStreamAttempts = 0
+        lastLiveHeartRateAt = nil
         startingCustomStream = false; canStartCustomStream = false
         endStreamBackgroundTime()
     }

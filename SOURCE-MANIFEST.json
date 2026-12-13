@@ -88,8 +88,8 @@
     },
     {
       "path": "App/DeviceModel.swift",
-      "bytes": 38159,
-      "sha256": "39190dd2fdd6adfeb7a38d71e1bfd79da6c462473b8499fa6b10b546f4413379"
+      "bytes": 39887,
+      "sha256": "819bb08cedf328e605e9e6a6c579fdc4269b4f71252b817a1f9c3e26e8e24026"
     },
     {
       "path": "App/HealthDataModel.swift",
