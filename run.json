@@ -1,0 +1,11 @@
+{
+  "source": "a46484050bcaef92b22aac8fdf0178c3f204bca9",
+  "run": "52664613092",
+  "capture_outcome": "failure",
+  "images": [
+    "01-first-launch-en.png",
+    "02-home-ar.png",
+    "01-first-launch-ar.png",
+    "02-home-en.png"
+  ]
+}

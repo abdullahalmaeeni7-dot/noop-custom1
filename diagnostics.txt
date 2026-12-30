@@ -1,0 +1,2 @@
+xcodebuild: error: Scheme WHOOP is not currently configured for the test action.
+xcodebuild: error: Scheme WHOOP is not currently configured for the test action.
