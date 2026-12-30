@@ -2,6 +2,12 @@ name: Build iPhone IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac to build on. Try another one when GitHub has none of this kind free.
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-15-intel, macos-26, macos-26-intel]
   push:
     branches: [main]
     paths:
@@ -20,7 +26,7 @@ on:
       - '.github/workflows/ios-ipa.yml'
 
 concurrency:
-  group: iphone-ipa-${{ github.ref }}
+  group: iphone-ipa-${{ github.ref }}-${{ inputs.runner }}
   cancel-in-progress: true
 
 permissions:
@@ -28,7 +34,7 @@ permissions:
 
 jobs:
   device-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     permissions:
       contents: write
