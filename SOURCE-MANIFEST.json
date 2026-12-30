@@ -48,8 +48,8 @@
     },
     {
       "path": ".github/workflows/ios-ipa.yml",
-      "bytes": 6059,
-      "sha256": "35460dabeee50b5a95763705a1b0eef3d0c1e24298eabedf174db146d48be131"
+      "bytes": 6053,
+      "sha256": "b6669928b19da287d11af67ead21601fdf239a53a633445c91fbd46590c0e410"
     },
     {
       "path": ".github/workflows/ios-layout.yml",
@@ -528,8 +528,8 @@
     },
     {
       "path": "Docs/INSTALL-IPHONE.md",
-      "bytes": 5864,
-      "sha256": "be8ad7eecbdbb78a0aab61e720d37f7ecfbc4a41c77e20520e5324f18e0e326f"
+      "bytes": 5858,
+      "sha256": "4eded3dba46a9e5597522b2364944aea48f08669396c7c019b659b7a8191feb0"
     },
     {
       "path": "Docs/LIVE-CALENDAR-AND-DATA.md",
