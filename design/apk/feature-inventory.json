@@ -6,11 +6,11 @@
   "destination_count": 209,
   "action_count": 92,
   "coverage_by_graph": {
-    "service_gap": 5,
+    "service_gap": 4,
     "partial_native": 15,
     "developer_only": 1,
     "native_local": 1,
-    "not_implemented": 2
+    "not_implemented": 3
   },
   "graphs": [
     {
@@ -151,8 +151,8 @@
     {
       "graph": "change_password_graph",
       "coverage": "service_gap",
-      "implementation": "App/Views/AccountView.swift",
-      "note": "An account bridge does not implement WHOOP password changes.",
+      "implementation": null,
+      "note": "The app has no WHOOP account.",
       "actions": 0,
       "destinations": [
         {
@@ -160,22 +160,22 @@
           "class": "com.whoop.changepassword.view.ChangePasswordV2Fragment",
           "label": "ChangePasswordFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/AccountView.swift"
+          "implementation": null
         },
         {
           "id": "passwordResetFragment",
           "class": "com.whoop.changepassword.view.reset.PasswordResetFragment",
           "label": "PasswordResetFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/AccountView.swift"
+          "implementation": null
         }
       ]
     },
     {
       "graph": "community_graph",
       "coverage": "service_gap",
-      "implementation": "App/Views/SecondaryViews.swift",
-      "note": "Local activity history exists. WHOOP teams, leaderboards, friends, referrals and family billing are not connected.",
+      "implementation": null,
+      "note": "Teams, leaderboards, friends, referrals and family billing need the vendor service.",
       "actions": 20,
       "destinations": [
         {
@@ -183,70 +183,70 @@
           "class": "com.whoop.community.CommunityLandingHostFragment",
           "label": "Community Landing page",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityPendingFragment",
           "class": "com.whoop.community.CommunityPendingInviteFragment",
           "label": "fragment_community_pending",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "inviteCodeActivity",
           "class": "com.whoop.community.presentation.login.InviteCodeActivity",
           "label": "InviteCodeActivity",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "teamCreateActivity",
           "class": "com.whoop.community.presentation.teams.TeamCreateActivity",
           "label": "TeamCreateActivity",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityFragment",
           "class": "com.whoop.community.CommunityFragment",
           "label": "CommunityFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityShowInviteFragment",
           "class": "com.whoop.community.CommunityShowInviteFragment",
           "label": "CommunityShowInviteFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityAddMemberFragment",
           "class": "com.whoop.community.CommunityAddMemberFragment",
           "label": "CommunityAddMemberFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityManageTeamFragment",
           "class": "com.whoop.community.CommunityManageTeamFragment",
           "label": "CommunityManageTeamFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "communityRemoveMembersFragment",
           "class": "com.whoop.community.CommunityRemoveMembersFragment",
           "label": "CommunityRemoveMembersFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         },
         {
           "id": "notificationSettingsFragment",
           "class": "com.whoop.community.presentation.chat.NotificationSettingsFragment",
           "label": "NotificationSettingsFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/SecondaryViews.swift"
+          "implementation": null
         }
       ]
     },
@@ -323,7 +323,7 @@
       "graph": "download_graph",
       "coverage": "partial_native",
       "implementation": "App/DeviceModel.swift",
-      "note": "Supported history transfer, storage-before-acknowledgement, raw export and HR/R-R projection; physical device compatibility is not verified.",
+      "note": "Strap history sync with storage before acknowledgement, and scoring on the iPhone; not verified with a physical strap.",
       "actions": 0,
       "destinations": [
         {
@@ -1113,7 +1113,7 @@
       "graph": "memberdataexport_nav_graph",
       "coverage": "native_local",
       "implementation": "App/Views/MeasurementExportView.swift",
-      "note": "Saved-data JSON/CSV, full backups and raw tracker archives; requesting a vendor account archive is a separate service.",
+      "note": "Saved-data JSON/CSV, full backups; requesting a vendor account archive is a separate service.",
       "actions": 2,
       "destinations": [
         {
@@ -1174,7 +1174,7 @@
     {
       "graph": "profile_graph",
       "coverage": "partial_native",
-      "implementation": "App/Pulse/PulseHomePanels.swift",
+      "implementation": "App/Views/ProfileView.swift",
       "note": "Local profile, chosen age/streak, recorded highlights and exports; vendor achievement/ranking services are absent.",
       "actions": 1,
       "destinations": [
@@ -1183,14 +1183,14 @@
           "class": "com.whoop.ui.activities.realtime.StartActivityActivity",
           "label": "activity_start_activity",
           "coverage": "partial_native",
-          "implementation": "App/Pulse/PulseHomePanels.swift"
+          "implementation": "App/Views/ProfileView.swift"
         }
       ]
     },
     {
       "graph": "profile_levels_graph",
       "coverage": "partial_native",
-      "implementation": "App/Pulse/PulseHomePanels.swift",
+      "implementation": "App/Views/ProfileView.swift",
       "note": "Existing local presentation does not reproduce WHOOP level entitlements.",
       "actions": 0,
       "destinations": [
@@ -1199,7 +1199,7 @@
           "class": "com.whoop.profile.view.memberlevels.MemberLevelsFragment",
           "label": "MemberLevelsFragment",
           "coverage": "partial_native",
-          "implementation": "App/Pulse/PulseHomePanels.swift"
+          "implementation": "App/Views/ProfileView.swift"
         }
       ]
     },
@@ -1222,8 +1222,8 @@
     {
       "graph": "sage_graph",
       "coverage": "service_gap",
-      "implementation": "App/Views/ReferenceComponents.swift",
-      "note": "Recorded-day review is not WHOOP\u2019s proprietary Coach chat service.",
+      "implementation": null,
+      "note": "There is no coach.",
       "actions": 0,
       "destinations": [
         {
@@ -1231,14 +1231,14 @@
           "class": "com.whoop.sage.view.SageFragment",
           "label": "sageFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/ReferenceComponents.swift"
+          "implementation": null
         },
         {
           "id": "sageOnboardingFragment",
           "class": "com.whoop.sage.onboarding.view.SageOnboardingFragment",
           "label": "SageOnboardingFragment",
           "coverage": "service_gap",
-          "implementation": "App/Views/ReferenceComponents.swift"
+          "implementation": null
         }
       ]
     },
@@ -1246,7 +1246,7 @@
       "graph": "settings_graph_redesign",
       "coverage": "partial_native",
       "implementation": "App/Views/SecondaryViews.swift",
-      "note": "Local preferences, language, device, data and account-bridge settings; billing and account administration remain provider services.",
+      "note": "Local preferences, language, device, and data settings; billing and account administration remain provider services.",
       "actions": 36,
       "destinations": [
         {
@@ -1558,17 +1558,17 @@
     },
     {
       "graph": "stress_monitor_graph",
-      "coverage": "service_gap",
-      "implementation": "App/Views/ReferenceComponents.swift",
-      "note": "Presentation exists; proprietary stress scores/time series are not inferred from HR.",
+      "coverage": "not_implemented",
+      "implementation": null,
+      "note": "Stress scores are not calculated.",
       "actions": 1,
       "destinations": [
         {
           "id": "stressMonitorFragment",
           "class": "com.whoop.stress.view.StressMonitorFragment",
           "label": null,
-          "coverage": "service_gap",
-          "implementation": "App/Views/ReferenceComponents.swift"
+          "coverage": "not_implemented",
+          "implementation": null
         }
       ]
     },
@@ -1622,7 +1622,7 @@
       "graph": "user_journey_graph",
       "coverage": "partial_native",
       "implementation": "App/WHOOPApp.swift",
-      "note": "Local setup and optional public-account bridge; remote activation/membership routing remains unavailable.",
+      "note": "Local setup; remote activation/membership routing remains unavailable.",
       "actions": 0,
       "destinations": [
         {
@@ -1692,6 +1692,5 @@
         }
       ]
     }
-  ],
-  "apk_sha256": "f2f84ab1b49fb69e5298ecab5acda706a47cd556df726662792f1cfd6a512c9a"
+  ]
 }

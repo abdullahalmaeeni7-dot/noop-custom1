@@ -17,4 +17,4 @@ The PNGs are unmodified simulator screenshots. The comparison sheets resize them
 
 Home and first-launch screenshots were inspected in both languages. Branding, arc direction, translated labels and navigation placement are confirmed in these captures. The supplied reference was available as displayed attachments, not original image bytes: colors and geometry are estimates, not a quantified pixel-perfect match. The additional Nutrition tab, requested system glass, live/saved data and missing-measurement states intentionally affect the appearance. Official animation timing is not established by screenshots.
 
-Physical-device camera capture, signed installation and production Gemini calls were not exercised. Nutrition AI requires the separately deployed private service described in [the setup guide](../../../Server/NUTRITION-SETUP.md).
+Physical-device camera capture, signed installation and production Gemini calls were not exercised. Nutrition AI requires the separately deployed private service described in the setup guide.

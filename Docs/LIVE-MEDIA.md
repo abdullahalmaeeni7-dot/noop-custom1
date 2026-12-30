@@ -12,7 +12,7 @@ The overlay can show live heart rate, local strain estimate or recorded Sleep/Re
 
 Photo mode uses the system photo picker, an explicitly selected UTC date and the measurements already stored for that date. It does not infer the correct date from the photo or manufacture readings. Example data retains its example label. Exported photos are resized to a bounded resolution and re-rendered without original metadata. A separate export produces a PNG with a transparent canvas. Share uses the iPhone share sheet; Save requests photo-library add access. There is no automatic social posting or message sending.
 
-Implementation: [LiveCamera.swift](../App/LiveCamera.swift), [LiveView.swift](../App/Views/LiveView.swift). It reuses the existing recorder, data store and device stream. The existing recorder now updates elapsed time on received BLE samples as well as the foreground timer.
+Implementation: [LiveCamera.swift](../App/LiveCamera.swift), LiveView.swift. It reuses the existing recorder, data store and device stream. The existing recorder now updates elapsed time on received BLE samples as well as the foreground timer.
 
 ## Live Activities
 

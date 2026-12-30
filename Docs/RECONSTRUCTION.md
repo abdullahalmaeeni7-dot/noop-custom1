@@ -23,13 +23,13 @@ The complete records, byte hashes, method representations and unknowns are in th
 
 The later source includes read-only Apple Health import, full backup/restore, activity/journal management and foreground workout recording. These local operations are independently written integration code. Apple sleep intervals are unioned and clipped to UTC days; HRV SDNN is omitted rather than labelled RMSSD. The streaming strain engine preserves selected source helpers but deliberately avoids repeated last-used points, singleton duration ambiguity and extrapolated missing intervals; its output is a local estimate, not a daily WHOOP score.
 
-Passive GEN4/MAVERICK/GOOSE decoding is supported by independently recovered layouts and CRCs. The narrow Hello/live-HR command contract and reply fields are recovered in `phase5/HELLO-STREAM.md` of the analysis bundle. GOOSE CRC-range evidence is `ev_98683339b53679e473264d8ae13c98c09696d0583490ec92663c9a93e6197c71`; the selected aligned outgoing builder is `ev_1e0e9698643ea54f7faf79dd246c2fda40c64f0204a10e472f7755e282317351`. The opt-in iPhone request workflow is a local policy, not the full Android initialization process. See [DEVICE-STREAM.md](DEVICE-STREAM.md) and [WHOOP-PROTOCOL.md](WHOOP-PROTOCOL.md).
+Passive GEN4/MAVERICK/GOOSE decoding is supported by independently recovered layouts and CRCs. The narrow Hello/live-HR command contract and reply fields are recovered in `phase5/HELLO-STREAM.md` of the analysis bundle. GOOSE CRC-range evidence is `ev_98683339b53679e473264d8ae13c98c09696d0583490ec92663c9a93e6197c71`; the selected aligned outgoing builder is `ev_1e0e9698643ea54f7faf79dd246c2fda40c64f0204a10e472f7755e282317351`. The opt-in iPhone request workflow is a local policy, not the full Android initialization process. See DEVICE-STREAM.md and WHOOP-PROTOCOL.md.
 
 ## Account and passive history addition
 
-[Device time](DEVICE-TIME.md) and [history headers](DEVICE-HISTORY.md) are derived independently from the supplied APK through REA and supplemental DEX decoding. The converter uses Unix seconds plus 1/32768-second ticks, rounded to milliseconds. Selected history revisions expose common headers and flags; physiological offsets are not guessed.
+Device time and history headers are derived independently from the supplied APK through REA and supplemental DEX decoding. The converter uses Unix seconds plus 1/32768-second ticks, rounded to milliseconds. Selected history revisions expose common headers and flags; physiological offsets are not guessed.
 
-[Account sync](ACCOUNT-SYNC.md) is independently written integration code corroborated against the pinned external SDK in [SOURCES.json](AccountAPI/SOURCES.json). It is not recovered private-server source or live account evidence. The personal bridge/native adapter imports provider-supplied scores without reproducing private Recovery/sleep algorithms.
+Account sync is independently written integration code corroborated against the pinned external SDK in SOURCES.json. It is not recovered private-server source or live account evidence. The personal bridge/native adapter imports provider-supplied scores without reproducing private Recovery/sleep algorithms.
 
 ## Branding assets
 

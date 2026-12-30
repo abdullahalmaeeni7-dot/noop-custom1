@@ -56,4 +56,4 @@ The [tracking revision](../../Docs/ReleaseNotes/2026-11-17-automatic-tracking.md
 
 ## Direct device data — 17 November
 
-The [stored-history transfer](../../Docs/DEVICE-HISTORY-TRANSFER.md) adds a real device-read request, preserved raw batches, supported HR/R-R projection, synchronized storage before acknowledgement, and CSV/ZIP exports. Home/Live local estimates are opt-in. The Apple device build passed; actual transfers on the user’s band remain unverified. Finished WHOOP scores still require supported provider data.
+The stored-history transfer adds a real device-read request, preserved raw batches, supported HR/R-R projection, synchronized storage before acknowledgement, and CSV/ZIP exports. Home/Live local estimates are opt-in. The Apple device build passed; actual transfers on the user’s band remain unverified. Finished WHOOP scores still require supported provider data.

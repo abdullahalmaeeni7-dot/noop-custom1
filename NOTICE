@@ -21,6 +21,18 @@ redistributed (including commercially) on their own terms. When they are used as
 part of NOOP's combined work, the combined work as a whole is governed by NOOP's
 PolyForm Noncommercial license.
 
+NOOP code used in this app
+--------------------------
+
+Required Notice: Copyright 2026 NoopApp
+License: PolyForm Noncommercial License 1.0.0 (see LICENSE)
+
+  Packages/WhoopProtocol, Packages/OuraProtocol, Packages/WhoopStore and
+  Packages/StrandAnalytics are NOOP's packages, without their test targets.
+  Tracker/ and App/StrapLink.swift are ported from NOOP's BLE, collection and
+  scoring code (Strand/BLE/BLEManager.swift and its companions) and changed to
+  fit this app.
+
 Prior reverse-engineering research
 ----------------------------------
 
@@ -41,13 +53,14 @@ fair-use rationale.
 
 OpenStrap protocol (MIT snapshot)
 --------------------------------
-Protocol reference and captured test fixtures from OpenStrap/protocol at
+Earlier versions of this app used the protocol reference and captured test
+fixtures from OpenStrap/protocol at
 3ecf17e89ae2750ee0a64155266b41a9a3aa9091 (last MIT-licensed snapshot).
 Copyright (c) 2026 OpenStrap. MIT License.
 https://github.com/OpenStrap/protocol/tree/3ecf17e89ae2750ee0a64155266b41a9a3aa9091
 The complete license is retained in Docs/ThirdParty/OpenStrap-protocol-MIT-LICENSE.txt.
-Later AGPL versions are not incorporated. The Swift transfer/state/storage code is
-independently written; captured test records are attributed to this snapshot.
+Later AGPL versions are not incorporated. The code and test records that used this
+snapshot have been removed.
 
 Additional user-supplied WHOOP Android UI evidence and motion assets:
 The packaged intro video is retained byte-for-byte from the provided APK.

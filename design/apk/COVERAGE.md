@@ -23,7 +23,7 @@ Source: user-supplied WHOOP Android **5.444.1 / 431134**. All **24 packaged XML 
 | Graph | Coverage | Existing native implementation / boundary |
 | --- | --- | --- |
 | `advanced_labs_graph` (18 destinations) | service_gap | No matching native implementation. Lab ordering, clinician review and provider biomarker integration require the vendor service. |
-| `change_password_graph` (2 destinations) | service_gap | [App/Views/AccountView.swift](../../App/Views/AccountView.swift). An account bridge does not implement WHOOP password changes. |
+| `change_password_graph` (2 destinations) | service_gap | App/Views/AccountView.swift. An account bridge does not implement WHOOP password changes. |
 | `community_graph` (10 destinations) | service_gap | [App/Views/SecondaryViews.swift](../../App/Views/SecondaryViews.swift). Local activity history exists. WHOOP teams, leaderboards, friends, referrals and family billing are not connected. |
 | `core_details_graph` (1 destinations) | partial_native | [App/Views/DetailViews.swift](../../App/Views/DetailViews.swift). Sleep/Recovery/Strain details, stages, reported efficiency/consistency/debt, chart selection and trends; not every proprietary insight is available. |
 | `core_details_weightlifting_activity_details_graph` (1 destinations) | partial_native | [App/Views/DetailViews.swift](../../App/Views/DetailViews.swift). Recorded activities are available; vendor muscular-load details are absent. |
@@ -34,8 +34,8 @@ Source: user-supplied WHOOP Android **5.444.1 / 431134**. All **24 packaged XML 
 | `memberdataexport_nav_graph` (3 destinations) | native_local | [App/Views/MeasurementExportView.swift](../../App/Views/MeasurementExportView.swift). Saved-data JSON/CSV, full backups and raw tracker archives; requesting a vendor account archive is a separate service. |
 | `new_journal_nav_graph` (1 destinations) | partial_native | [App/Views/DetailViews.swift](../../App/Views/DetailViews.swift). Local caffeine/alcohol/late-meal journal and notes; the remote behavior catalog and vendor impact model are absent. |
 | `onboarding_stories_graph` (1 destinations) | partial_native | [App/WHOOPApp.swift](../../App/WHOOPApp.swift). Single local setup, packaged loading motion and original intro video; vendor login/activation flows are not reproduced. |
-| `profile_graph` (1 destinations) | partial_native | [App/Pulse/PulseHomePanels.swift](../../App/Pulse/PulseHomePanels.swift). Local profile, chosen age/streak, recorded highlights and exports; vendor achievement/ranking services are absent. |
-| `profile_levels_graph` (1 destinations) | partial_native | [App/Pulse/PulseHomePanels.swift](../../App/Pulse/PulseHomePanels.swift). Existing local presentation does not reproduce WHOOP level entitlements. |
+| `profile_graph` (1 destinations) | partial_native | App/Pulse/PulseHomePanels.swift. Local profile, chosen age/streak, recorded highlights and exports; vendor achievement/ranking services are absent. |
+| `profile_levels_graph` (1 destinations) | partial_native | App/Pulse/PulseHomePanels.swift. Existing local presentation does not reproduce WHOOP level entitlements. |
 | `proper_fit_nav_graph` (1 destinations) | not_implemented | No matching native implementation. The original fit-education flow has not been rebuilt. |
 | `sage_graph` (2 destinations) | service_gap | [App/Views/ReferenceComponents.swift](../../App/Views/ReferenceComponents.swift). Recorded-day review is not WHOOP’s proprietary Coach chat service. |
 | `settings_graph_redesign` (39 destinations) | partial_native | [App/Views/SecondaryViews.swift](../../App/Views/SecondaryViews.swift). Local preferences, language, device, data and account-bridge settings; billing and account administration remain provider services. |

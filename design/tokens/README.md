@@ -22,4 +22,4 @@ Native simulator capture is blocked by the Linux environment. Any generated brow
 
 ## Latest user correction
 
-Home labels now use Sleep, Recovery, Strain and the reference section headings, as explicitly requested. The original PULSE branding and free font remain. The header opens real tracker controls rather than a mock battery explanation. See [tracker behavior](../../Docs/PULSE-TRACKER.md).
+Home labels now use Sleep, Recovery, Strain and the reference section headings, as explicitly requested. The original PULSE branding and free font remain. The header opens real tracker controls rather than a mock battery explanation. See tracker behavior.

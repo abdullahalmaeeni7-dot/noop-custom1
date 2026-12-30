@@ -1,12 +1,12 @@
 # Build an IPA and install on your iPhone
 
-This source project is an independent WHOOP-branded reconstruction. Building an IPA does not make its behavior identical to the official app. The supplied Android APK cannot be converted into an iPhone IPA: Android DEX/native libraries and iOS application binaries use different platforms.
+This is an independent project, not the official WHOOP app.
 
 ## Windows: download the built IPA
 
-Download the [current unsigned IPA directly](https://github.com/abdullahalmaeeni7-dot/noop-custom1/raw/refs/heads/device-download/4cb954cf57f60fb5148a38ebf862698bd81a8474/WHOOP-unsigned.ipa). This is the IPA itself; no artifact ZIP extraction is needed. It was built from `4cb954c` by the [successful Mac workflow](https://github.com/abdullahalmaeeni7-dot/noop-custom1/actions/runs/44183160951). Its published SHA-256 is `1307d9b170cc855e8de7be2def6b8e8c47590988034131be8d5dec957ea88c1a`.
+Open the latest successful [Build iPhone IPA run](https://github.com/abdullahalmaeeni7-dot/noop-custom1/actions/workflows/ios-ipa.yml). It publishes `WHOOP-unsigned.ipa` on a branch named `device-download/<commit>`, and as the `WHOOP-unsigned-iphone-ipa` artifact.
 
-Install it with Sideloadly using the steps below. Keep the same signing account and app identifier when updating an existing installation to retain its data. Codemagic is optional. Keep a separate raw-history ZIP backup before deleting or reinstalling the app; acknowledged batches may have been released by the band.
+Install it with Sideloadly using the steps below. Keep the same signing account and app identifier when updating an existing installation to retain its data. Codemagic is optional. Deleting the app deletes its data, and readings that were already synced are no longer on the strap. Use **Save full backup** first.
 
 ## Optional: build with Codemagic
 
@@ -52,8 +52,4 @@ The source includes `.github/workflows/ios-ipa.yml`, an automatic and manually d
 
 In that repository open **Actions → Build iPhone IPA → Run workflow**. The workflow uses `macos-15-intel`, tests the core and validator, builds for iPhoneOS and uploads `WHOOP-unsigned-iphone-ipa` only after a successful build. It also publishes a direct IPA file on the source-specific `device-download/<commit>` branch. Download that file, or download/extract the artifact, and sign the IPA using the steps above. GitHub may charge for private-repository runner use according to your account plan. No Apple signing secrets are needed for this unsigned build.
 
-The source-specific direct link at the top of this guide has been downloaded and checked against its published checksum. The Mach-O validator confirms an arm64 iOS device app with the embedded WorkoutLive extension; it does not establish physical installation or hardware behavior.
-
-## What an IPA does not complete
-
-Account sync still needs your registered WHOOP OAuth client and configured HTTPS bridge; see [account setup](ACCOUNT-SYNC.md). Full official-app parity still requires authenticated screen/behavior comparisons, unrecovered private features and algorithms, complete device protocol work and physical-device validation. The supplied source, synthetic tests and Android static evidence cannot establish those results.
+The build check confirms an arm64 iPhone app with the embedded WorkoutLive extension. It cannot test installation or a real strap.

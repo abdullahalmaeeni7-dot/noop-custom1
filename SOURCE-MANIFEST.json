@@ -1,5 +1,5 @@
 {
-  "scope": "WHOOP with personalized profile, saved-data highlights, Live camera and measurement export in the existing iOS project, with legacy reconstruction source retained. No signed iPhone binary or account credentials.",
+  "scope": "WHOOP iPhone app with the NOOP tracker connection, sync and scoring. No signed iPhone binary or account credentials.",
   "files": [
     {
       "path": ".agents/skills/gpui-liquid-glass/SKILL.md",
@@ -42,34 +42,24 @@
       "sha256": "52f1b411adcfaf3bdb63e7024c05f2211946c5d299b7abc9e6339d0423ca23ee"
     },
     {
-      "path": ".dockerignore",
-      "bytes": 93,
-      "sha256": "1b846e4d560c3254f5ba0792dd73bd767e335af4ce28c1c003befebf8f709ade"
-    },
-    {
       "path": ".gitattributes",
       "bytes": 173,
       "sha256": "98d98085f8878851d21c084471fca5870692a3f1cb8da1ae14e07f85a7143f69"
     },
     {
       "path": ".github/workflows/ios-ipa.yml",
-      "bytes": 6016,
-      "sha256": "6a48c661611ebbabca3c6821a0c985c37185fb078de9ed21760b5a9327094a94"
+      "bytes": 6059,
+      "sha256": "35460dabeee50b5a95763705a1b0eef3d0c1e24298eabedf174db146d48be131"
     },
     {
       "path": ".github/workflows/ios-layout.yml",
-      "bytes": 14965,
-      "sha256": "049be5ec56805924199e4b2896b0626ccb724943ca904686d32910e4c12a6949"
+      "bytes": 15008,
+      "sha256": "4c39df29b756deb58c7f007450a5d285c670840226ecdf338cf3eed0ebbccb1b"
     },
     {
       "path": ".gitignore",
-      "bytes": 132,
-      "sha256": "9ea6bd128fdc8a1ddf0ad162ecac09e61eb81855d9eb16661ecb483af0ea3f38"
-    },
-    {
-      "path": "ACCOUNT-CONTRACT.md",
-      "bytes": 4402,
-      "sha256": "7bd9bfb702233d1c239b6e6a905952ddd3f47c2d2a4066c214da9b55dc7886ee"
+      "bytes": 151,
+      "sha256": "57a154553d44e7cdb6db5243a29e8b179d69bac4af4ac2fdd2e071bc7bfddc0b"
     },
     {
       "path": "ATTRIBUTION.md",
@@ -77,29 +67,24 @@
       "sha256": "d649fafcdd42c95d6455ab81a8af9a0982904e8531ed04e80ebd99ded6dba067"
     },
     {
-      "path": "App/AccountModel.swift",
-      "bytes": 29654,
-      "sha256": "372da40cbe8311c6f40492fe1c09e4afc3c374587f05a048b66c8858035707e6"
-    },
-    {
       "path": "App/AppStore.swift",
-      "bytes": 26825,
-      "sha256": "569d5d07f3e1f5daaaa5b321b13f0919df85284f7cf311760fd1fcc1a5f17483"
+      "bytes": 22395,
+      "sha256": "48d477a855c96cdf906e09fe775a4ce91808ff225ceb8fa51f967df098b3ade5"
     },
     {
       "path": "App/DeviceModel.swift",
-      "bytes": 39887,
-      "sha256": "819bb08cedf328e605e9e6a6c579fdc4269b4f71252b817a1f9c3e26e8e24026"
+      "bytes": 11762,
+      "sha256": "06147eb16ea8f6a02144f19837424285a264c78f48d0303fa5716175d3bc1c02"
     },
     {
       "path": "App/HealthDataModel.swift",
-      "bytes": 21120,
-      "sha256": "8f122dee4ad9cd9fe05444f371e8749d28e38856cdad8c71cd6f721d7ca3938d"
+      "bytes": 20098,
+      "sha256": "347695a4a8d6b836265d14dae7f535a38ee8fb717607c2c3c7c42bf0f40a305e"
     },
     {
       "path": "App/InfoPlist.xcstrings",
-      "bytes": 3084,
-      "sha256": "8feb90039b82b2a3cfd67885c3f0ef4802a669f402f9a5f0eec187f758b8e7fa"
+      "bytes": 3162,
+      "sha256": "3bcf10221657a017d663bca5fae6a539e7a8382612abc83ca273181eeb35db29"
     },
     {
       "path": "App/LiveActivityDriver.swift",
@@ -113,43 +98,23 @@
     },
     {
       "path": "App/NutritionModel.swift",
-      "bytes": 6867,
-      "sha256": "d343edc4a4aeb7d910ea65231f1af77f4140e04b8bc2b05db0f832601cd5bf25"
+      "bytes": 3685,
+      "sha256": "9532d76907e13371320df6f4f398f9d7d04c7ecc0359832708ec4121025bfa8d"
     },
     {
       "path": "App/Pulse/PulseComponents.swift",
-      "bytes": 17066,
-      "sha256": "b90f04fcced2e7c59aec4edd1e39832997408618c0f3096c89316b4bd7759f25"
+      "bytes": 8328,
+      "sha256": "2f7ae6ab72038a73494e1e28bac62ae2fe3cb5d0fe885f77e02e09a4887c8ae0"
     },
     {
-      "path": "App/Pulse/PulseHomeCards.swift",
-      "bytes": 7668,
-      "sha256": "9edf994cc425484afb05a98b01adc9f404871674ff7e9a7f00536026862a9396"
-    },
-    {
-      "path": "App/Pulse/PulseHomeCharts.swift",
-      "bytes": 7230,
-      "sha256": "27e5a1ef3bfe72f97bc1a6cb0882db70fdbb137024a95989f35c881c0d8ba6fa"
-    },
-    {
-      "path": "App/Pulse/PulseHomeData.swift",
-      "bytes": 2250,
-      "sha256": "7f482a72501ecf1142ed48980898ac1d7bf3387876b2b7d3ae30b9c5b68b4a2a"
-    },
-    {
-      "path": "App/Pulse/PulseHomePanels.swift",
-      "bytes": 28383,
-      "sha256": "192a02dce2ede4ff69c13d5e3bc1990e1662862aa5323c2465be3d31c8ae3f23"
-    },
-    {
-      "path": "App/Pulse/PulseHomeView.swift",
-      "bytes": 22759,
-      "sha256": "6dfc3ab41a75f7da98185642e8e9fb023a0e6d8298d4ee667db0c6c7666b62b5"
+      "path": "App/Pulse/PulseQuickMenu.swift",
+      "bytes": 2538,
+      "sha256": "d0ac241c16b57af5129822c76c135b048f64b18cad201fa0b2770b8e52d50004"
     },
     {
       "path": "App/Pulse/PulseTrackerView.swift",
-      "bytes": 23857,
-      "sha256": "bcbc9c6992ed3e39552e6f43b23f28e8961948cb4d8b92d00dad003c0e4eb1cb"
+      "bytes": 23077,
+      "sha256": "352d55cfdbcc83980660c235ec23c98d89aee8122722278b6d3926c119c9b1c0"
     },
     {
       "path": "App/Resources/BrandColors.xcassets/Contents.json",
@@ -287,11 +252,6 @@
       "sha256": "0e9dbcd81a017784b6f02abf7d43285f48fa98caa49955ca5e1351ed24239399"
     },
     {
-      "path": "App/Resources/pulse-home-mock.json",
-      "bytes": 46516,
-      "sha256": "edf837964ace0a64d820d310ede7eb5df74c781b5341a15abe1b95a40d4386dc"
-    },
-    {
       "path": "App/Resources/whoop-intro.mp4",
       "bytes": 478448,
       "sha256": "f09ed4be7edacee2bbcb19de74160fec83a73a363a9ab6940901ee4c63d72d72"
@@ -302,39 +262,29 @@
       "sha256": "42594f23ff31e8a9bd549483e19b8a2d3269dac1b0deb35279366ec3fcd316bb"
     },
     {
-      "path": "App/Views/AccountView.swift",
-      "bytes": 10795,
-      "sha256": "8e6846f24e11cf7fc81e06c2b627583ede537f30f4fca0432bbef63fab92198d"
+      "path": "App/StrapLink.swift",
+      "bytes": 20092,
+      "sha256": "4f7ac870119b6ceeb38b81440694829823858eb648c8f2949b52e1d8b40dc30f"
     },
     {
       "path": "App/Views/DashboardViews.swift",
-      "bytes": 45894,
-      "sha256": "f88d5109ade03255facfe4fd994ee9b4a569dcf3a9ab538dcd8d78130147351d"
+      "bytes": 41197,
+      "sha256": "2c5407a3d9158f90a02155137167b5c05052fe28d83a0ce8f4071a129ceaa751"
     },
     {
       "path": "App/Views/DetailViews.swift",
-      "bytes": 33812,
-      "sha256": "d0e9c000332f63eb06f93cc58c3fe5a71db8612bd308cfe9375b37796bf774ba"
-    },
-    {
-      "path": "App/Views/ExperienceTierView.swift",
-      "bytes": 2296,
-      "sha256": "44240e533d5e563269c3932e5f178c627686fc140b7499fe783e515396988570"
+      "bytes": 24376,
+      "sha256": "36f903ca084ab2c3b9349c7c5608fce9365c8c89566762e4b6e57e2c12d2f31c"
     },
     {
       "path": "App/Views/HealthImportView.swift",
-      "bytes": 8165,
-      "sha256": "0fd5c46a1147fee51afcf07ada4d8fe8bc83cb59bc8b88ec603725264317b8b4"
-    },
-    {
-      "path": "App/Views/LiveView.swift",
-      "bytes": 15320,
-      "sha256": "a4aa00e72c8b3de433d1377be6f330d8f164032f225b802b614bb55626586395"
+      "bytes": 7907,
+      "sha256": "d87e93cfadfae14b3ca4f54160ee7f4ed90fe6156253b3f5c8bd76685bbf832a"
     },
     {
       "path": "App/Views/MeasurementExportView.swift",
-      "bytes": 15176,
-      "sha256": "ace738dde80faaec42466e660086c4b1b53845efdd973d5b5f91b67630ea482a"
+      "bytes": 16261,
+      "sha256": "6afd349dc6881b4b182fb2c48362a5e3460bb84b8ed97941cc68ced018e6b827"
     },
     {
       "path": "App/Views/NutritionComponents.swift",
@@ -343,53 +293,58 @@
     },
     {
       "path": "App/Views/NutritionForms.swift",
-      "bytes": 22680,
-      "sha256": "8de0f69ccd3b36576e8331201dd31e9bfc08527911a7ff45338e09ef447caa08"
+      "bytes": 7414,
+      "sha256": "19f4222867458a0825d7c2142368ce597d669dfcc18c0b7f53e4ede80f764eab"
     },
     {
       "path": "App/Views/NutritionSettings.swift",
-      "bytes": 19173,
-      "sha256": "8b633cdffda19f9f89160c05da9608670ef9d0c9dab79b586cdd5e01141e686f"
+      "bytes": 14648,
+      "sha256": "3db64bd691c5c2dd6b48d3cde212b406dc286f3af63837ebea02383deabc50dd"
     },
     {
       "path": "App/Views/NutritionViews.swift",
-      "bytes": 17446,
-      "sha256": "5cda49af59876357bc7f8b7486f9f32cccee69ec8353e4a04457924bc800c49b"
+      "bytes": 15682,
+      "sha256": "1e128e749a1edeba099d431cce8c9fe539cba7e29c23aa54f525afef9d291dac"
+    },
+    {
+      "path": "App/Views/ProfileView.swift",
+      "bytes": 17234,
+      "sha256": "0093cb24a9176c64159c85ed3b2209db54ec633c2a900fbb1c2c35a2f8d4004b"
     },
     {
       "path": "App/Views/ReferenceComponents.swift",
-      "bytes": 23174,
-      "sha256": "5235a66a2b80edaff6321c61e948ccfbac115f027279264b19d210771452cee8"
+      "bytes": 17057,
+      "sha256": "f8658e2f859b8e390221cdb836c30d8e2c8c370229cc6f46e18f42b6875b38fc"
     },
     {
       "path": "App/Views/ReferenceLiveView.swift",
-      "bytes": 39772,
-      "sha256": "8f25bc3a60c47c267a3a48f1a9b6cd06e8bb8f67382ded4769316170fcfc89be"
+      "bytes": 38817,
+      "sha256": "8859b26dc06868e3d2c32d4fa39fd0fe1029b70eb464cfdf8d05267e2da2edb1"
     },
     {
       "path": "App/Views/RootView.swift",
-      "bytes": 29599,
-      "sha256": "8663c6dc50511eebe31abac65992ad2d6773d20f4c3c7e0db3c43e4075c5d720"
+      "bytes": 28686,
+      "sha256": "c6032eefcb0965f938e84d2c3d4c9a8656dff1aea3c6d57dfab6ba798ce598e7"
     },
     {
       "path": "App/Views/SecondaryViews.swift",
-      "bytes": 27647,
-      "sha256": "dd9340ff908ed7492612b54b253efa7790634b3f96472076dd2e63927a9156bd"
+      "bytes": 16828,
+      "sha256": "e819dd806dd925e9b8f7dfb6b1f8088e8359429331fc8a26ebfae07c885b4d59"
     },
     {
       "path": "App/Views/Theme.swift",
-      "bytes": 12318,
-      "sha256": "1a976e2b336fd51fdfb15a457b890e7830d014ffa84322fa81a57d822a535886"
+      "bytes": 12124,
+      "sha256": "19a8beaa7259032fe90aa3270f09b114b99e7ff6b37a2ce6a619319d8622b3d6"
     },
     {
       "path": "App/Views/WorkoutView.swift",
-      "bytes": 7704,
-      "sha256": "9eee88a1eee07a690e4fc790370115fe6d24a19b83c0884ae277b58bd91ffabc"
+      "bytes": 7776,
+      "sha256": "4539d2e70ced17fe8d5ab0443dae9e34dee7e8caa56bdf3943ca25f4bac545c2"
     },
     {
       "path": "App/WHOOPApp.swift",
-      "bytes": 20397,
-      "sha256": "cb9f1c54afdb7b27bfed9df9aee38f14db226f91aa4c4f65ba2886de8f9067a1"
+      "bytes": 19163,
+      "sha256": "a0e5a33a3eae4a2a0a2ef60dda179f06944ccf50ea3d8f8390ab33e76f752f0d"
     },
     {
       "path": "App/WhoopWordmark.swift",
@@ -398,8 +353,8 @@
     },
     {
       "path": "App/WorkoutRecorder.swift",
-      "bytes": 11581,
-      "sha256": "a45a2210e39a62517af784ebd79425adf36a71ad4d8c7228a21266436fbe3a4f"
+      "bytes": 5624,
+      "sha256": "dece58cf8a025fd40960bc44e2e92b5fc638ee5960676f7e65c7445219952127"
     },
     {
       "path": "Build IPA.command",
@@ -413,8 +368,8 @@
     },
     {
       "path": "Configuration/Info.plist",
-      "bytes": 2775,
-      "sha256": "d2fe01104fb1ae09095c65ecf687f79304fd8d42d5591a2424c6c26d914b1216"
+      "bytes": 2506,
+      "sha256": "c20f8a8eb63f664954041cb61b745adbdb9031a2acb8a083f0225416bfe6a451"
     },
     {
       "path": "Configuration/WHOOP.entitlements",
@@ -423,8 +378,8 @@
     },
     {
       "path": "Core/CameraOverlayData.swift",
-      "bytes": 3909,
-      "sha256": "ba557d36da566ff2c21433f8b1638013ced0f92907de6d0b84680bf7615b82e0"
+      "bytes": 3497,
+      "sha256": "5cb6908f36598519d015e237e21b5bb190f63a7668bdc83fad5bc0e0fb9ffee8"
     },
     {
       "path": "Core/ConfirmedSleep.swift",
@@ -432,29 +387,14 @@
       "sha256": "3982e1a1c2047ca6b3489afe9b28eb23908c165b859acd9b5f8c0f3edb3a2dd6"
     },
     {
-      "path": "Core/DailyTrackerRecording.swift",
-      "bytes": 6701,
-      "sha256": "adeaa95ad2b412553ab85c97cc26923c6e7ca460fc509b10caaf2f94f665fd9c"
-    },
-    {
-      "path": "Core/DeviceHistoryArchive.swift",
-      "bytes": 13560,
-      "sha256": "3b40ccd66edff2dc6f5c384c1c45b20b61b41778b7bab8c3e44f89ce6ab5bebd"
-    },
-    {
-      "path": "Core/ExampleData.swift",
-      "bytes": 1686,
-      "sha256": "3014187bc99caa707a89b7ce935fc879727dbdb92a980d03a6fc87da17498533"
-    },
-    {
-      "path": "Core/HeartRateMeasurement.swift",
-      "bytes": 1384,
-      "sha256": "c637a46fe11ade770e54aa502aedeec12819ecd36a6c5cd649656d74a4823ce2"
+      "path": "Core/HeartRateZones.swift",
+      "bytes": 1005,
+      "sha256": "b4f03e6efa4238cf2e4801fb9553e10cc9a7205ad79673a82e53a1235040e7b5"
     },
     {
       "path": "Core/ImportReader.swift",
-      "bytes": 29624,
-      "sha256": "f8790edbd4dbc1281a8dc15acddfc464411b7299066e5a9296f8a451cf945e37"
+      "bytes": 30346,
+      "sha256": "fc3fdafd976e84146be03dc012bc9c919b6178725e3faf75f2f7cc317599be2c"
     },
     {
       "path": "Core/LiveOverlayLayout.swift",
@@ -463,8 +403,8 @@
     },
     {
       "path": "Core/LiveStrainEngine.swift",
-      "bytes": 6744,
-      "sha256": "48cd2c55f4a65baf2bb2c8cb69bc5ca897cb1657f31da26c1a37281ba4598ac4"
+      "bytes": 6739,
+      "sha256": "f5df090291ccbfd730838d90ebb72d26437d17ef1c0764d2520b3ff95b7ff3f0"
     },
     {
       "path": "Core/LiveWorkoutAttributes.swift",
@@ -473,43 +413,38 @@
     },
     {
       "path": "Core/LocalBackup.swift",
-      "bytes": 8306,
-      "sha256": "51fb83c0e8612f117b69a829551882e864664aaeb256e3d4a24a08ef803b6a41"
+      "bytes": 8165,
+      "sha256": "b4b84ba462ef4ab2a5f8b32f888b8071c700fb591a01760df10ee261b9134223"
     },
     {
       "path": "Core/Localization.swift",
-      "bytes": 6006,
-      "sha256": "a9c3b57ba47ecc75a239bfdaa43b09816f6818fb6908b6f2b0ac3f138440262a"
+      "bytes": 5411,
+      "sha256": "8e6f2c2f986cdcdfab07ceb3d7191920663bb766c472f22e7f82f3b0efc6c176"
     },
     {
       "path": "Core/MeasurementExport.swift",
-      "bytes": 19895,
-      "sha256": "abb719cb68a727eea2e732edf860792b29b67f785b7b820f13fabb04661963c7"
+      "bytes": 19916,
+      "sha256": "c1b714243c3403d2368db5e3773f2da4584b7b16854fd891785656733ad6cfb6"
     },
     {
       "path": "Core/Models.swift",
-      "bytes": 15111,
-      "sha256": "cdf1eef6556485794e2405db19bc73268d591f8b1193226324f1bc11ff92acee"
+      "bytes": 14738,
+      "sha256": "a99c722d321c9bce5bf3fd8b998c3bd4e780bf08278a6b5da7878dbb43800d48"
     },
     {
       "path": "Core/NutritionModels.swift",
-      "bytes": 11412,
-      "sha256": "8b344270f871210b4d426f80ebab9c00294a918b66170ceb0b95ded2fc9eeca6"
-    },
-    {
-      "path": "Core/OvernightRest.swift",
-      "bytes": 5271,
-      "sha256": "3a58b8b3ad47a128cc60f6f3eb16b6818a9936e1caf361ef8430fe6278cec198"
+      "bytes": 11886,
+      "sha256": "eebc6e05fde86326a6533e473d923d507381ebbc5ce3a7afdb5497e933f8c26b"
     },
     {
       "path": "Core/RecoveryCalendar.swift",
-      "bytes": 2548,
-      "sha256": "e2d46a25e9791bdd7d2a14d0fbcb00702c474c449699519f7129d20c244078f7"
+      "bytes": 2886,
+      "sha256": "c52a07cd33e0b0984f6fd07b9a1c055ea4fcfb104d311aa5a12ef8af7bf24fd1"
     },
     {
       "path": "Core/Resources/arabic.json",
-      "bytes": 137066,
-      "sha256": "a8f3bfa05df7daefd810e885a822ae42068fcbb254fb82b99aced027ead3c4ea"
+      "bytes": 82972,
+      "sha256": "f78a06df2f98e2ad7a76c2f98acda1157df0a314e7a831ec59188a589501a6f2"
     },
     {
       "path": "Core/Resources/strain-lookup.json",
@@ -532,19 +467,9 @@
       "sha256": "885df96dbddd11f3600ffd6a8fd1d9d244828a60bd00205d343768dce1b3aff8"
     },
     {
-      "path": "Core/TrackerActivityDetection.swift",
-      "bytes": 4033,
-      "sha256": "08a589638b72326c1abaed60e8213966846efe617c91b68e2d30aeb33b0306e0"
-    },
-    {
-      "path": "Core/TrackerAnalysis.swift",
-      "bytes": 3445,
-      "sha256": "062c7fc20018f0fd2c7541f0cbf1f41e01856116e186903b94b9849ffb7498d8"
-    },
-    {
       "path": "Core/TrackerChartData.swift",
-      "bytes": 1646,
-      "sha256": "63542a8f590d9381eb5e331a097914ba0ad2cbd0604c76fd62d170f3509688ea"
+      "bytes": 1456,
+      "sha256": "361ebecde0c93a041606c6516eac8a45dac94b785cdd16f8b2617578903a3966"
     },
     {
       "path": "Core/TrackerConnectionEvidence.swift",
@@ -552,39 +477,9 @@
       "sha256": "3dd0ae46027ff2339a55c681568c9f8bda216fa6e73d0c470e48986af3aa22fa"
     },
     {
-      "path": "Core/WhoopAccountData.swift",
-      "bytes": 13921,
-      "sha256": "7b664126965451efed9a352f0eebe016707b78526533f9feb4a78d1f304973b6"
-    },
-    {
-      "path": "Core/WhoopCommands.swift",
-      "bytes": 2783,
-      "sha256": "1c43babe42f3565e700e64e6fba381ea91ec7a0cea45e63939d8f72a53e36b3a"
-    },
-    {
-      "path": "Core/WhoopDeviceTime.swift",
-      "bytes": 2092,
-      "sha256": "536fb296b0d826533133961a686acc69c41634f8d5144fa288a1469b73042bed"
-    },
-    {
-      "path": "Core/WhoopFrames.swift",
-      "bytes": 8361,
-      "sha256": "624604e5e6f5f1776add636694b1d448e3da30353d2c11c827454685305d17ba"
-    },
-    {
-      "path": "Core/WhoopHistory.swift",
-      "bytes": 2710,
-      "sha256": "7b65d2325a93606fe38ce5da8995c1d124e0456e57d9638495140e73ba26654a"
-    },
-    {
-      "path": "Core/WhoopHistoryTransfer.swift",
-      "bytes": 8565,
-      "sha256": "e4e3247c9c3afed70d3abfcb28cfdeadccce442a07d57a8ec666a85b931ec1a4"
-    },
-    {
-      "path": "Core/WhoopLiveSession.swift",
-      "bytes": 2952,
-      "sha256": "89b489fd3b5e712e1237c6c337e8b5ffe389675fd2f4574ec44ba48a6149cfa2"
+      "path": "Core/TrackerDayRecord.swift",
+      "bytes": 5398,
+      "sha256": "74dd273b46266187e034ad420bcfa61173f12728371f12a8636244eb6f89c01f"
     },
     {
       "path": "DISCLAIMER.md",
@@ -592,69 +487,14 @@
       "sha256": "c53322038f7f95a61633c1af6ea21d30754e5b465dee3786796d72593ad67b71"
     },
     {
-      "path": "Docs/ACCOUNT-SYNC.md",
-      "bytes": 10094,
-      "sha256": "a2eed69943415b743b61e15019892ba4b4bf853c79a2f2927e91dc8bc3e78d52"
-    },
-    {
-      "path": "Docs/APP-STARTUP.md",
-      "bytes": 3548,
-      "sha256": "4ec976c4f75e6e04ca5bd6d2cd78b5a3fd8c000a39c07038878b1a28abb5ac97"
-    },
-    {
       "path": "Docs/APPLE-HEALTH.md",
-      "bytes": 5185,
-      "sha256": "a02a75d07ea96398402e9b20f4c945a3346907681daf4e0f7d56a30b680eb5be"
+      "bytes": 5086,
+      "sha256": "3912a27c9202301e625d31d5f1e909afa0064e5c6835be83a15ae1a97e2e74b7"
     },
     {
       "path": "Docs/ASSET-PROVENANCE.json",
       "bytes": 1250,
       "sha256": "1dbd4c1a1e1fd2c8e240f5714053167eb39dfb650e4aff5db945dbb59e5a4fff"
-    },
-    {
-      "path": "Docs/AUTOMATIC-TRACKER-ANALYSIS.md",
-      "bytes": 2401,
-      "sha256": "68b0ca1d52670ae6018b9a00e1879fa379bf8d2970643a3e43ab6c3b43b59e97"
-    },
-    {
-      "path": "Docs/AccountAPI/README.md",
-      "bytes": 10704,
-      "sha256": "7b75061ac89c2b91ce8a508e9c725b529d368aaa2ae8cd43c1ec103d1ae08e82"
-    },
-    {
-      "path": "Docs/AccountAPI/SOURCES.json",
-      "bytes": 3432,
-      "sha256": "51e39076d0efad5463122714c82dadfe175beb602230b74bf78400ced8333300"
-    },
-    {
-      "path": "Docs/AccountAPI/VALIDATION.json",
-      "bytes": 2141,
-      "sha256": "43098ea49c24162a3748f4b3498f607547898281aaa866af06e5fcc4d2b094ea"
-    },
-    {
-      "path": "Docs/AccountAPI/evidence/README.md.json",
-      "bytes": 12940,
-      "sha256": "3baa9888fc87b36aee9b2c0205207ec92192e2cb9f0a652ddb8d57de69b50ce4"
-    },
-    {
-      "path": "Docs/AccountAPI/evidence/tests-conftest.py.json",
-      "bytes": 3413,
-      "sha256": "23bef101acb0f1bff7cada951e40a2714ee238ed656fee17fb03d240dca77e4e"
-    },
-    {
-      "path": "Docs/AccountAPI/evidence/tests-test_client.py.json",
-      "bytes": 1076,
-      "sha256": "4ebe0c0a7d24d2b08825323948eb045e96b12ae7a434faee5f59e824a2a7fad8"
-    },
-    {
-      "path": "Docs/AccountAPI/evidence/whoop-auth.py.json",
-      "bytes": 2957,
-      "sha256": "37cac452f0d6ac4b9880992c20de614944e26ea5889778223de812f65704be0d"
-    },
-    {
-      "path": "Docs/AccountAPI/evidence/whoop-client.py.json",
-      "bytes": 2748,
-      "sha256": "5e0ccdae1dafc65d0718894d912a27a8031d188bc7299bdefc23ee49e6f14889"
     },
     {
       "path": "Docs/BACKUP-FORMAT.md",
@@ -687,34 +527,9 @@
       "sha256": "003e2e203825a32171222fd1de13c76258363e03eee6d729e32e00bd3aa79e2a"
     },
     {
-      "path": "Docs/DEVICE-HISTORY-TRANSFER.md",
-      "bytes": 5366,
-      "sha256": "38927611d7c6dadab3c52c80c18c08135ac9cc251cc53ccd8a3f6dbdc6ff1827"
-    },
-    {
-      "path": "Docs/DEVICE-HISTORY.md",
-      "bytes": 3146,
-      "sha256": "6a770a1049388236286c30431c4bd960af9ebbe3cd06786a29da4706ec6d514d"
-    },
-    {
-      "path": "Docs/DEVICE-STREAM.md",
-      "bytes": 3858,
-      "sha256": "f9152f5e7b8e00ac1b964b0abf0c237e87c386a3c809c3596c4c11549d90f1bc"
-    },
-    {
-      "path": "Docs/DEVICE-TIME.md",
-      "bytes": 4631,
-      "sha256": "4556c17442cddc61fbc7565176008024d6483d696ab843fd1f029ff67a38f2f7"
-    },
-    {
       "path": "Docs/INSTALL-IPHONE.md",
-      "bytes": 6922,
-      "sha256": "1d3f34cfa09707e7afa5c1009a7b2a918aafaaa97c72ad69b2de28d79c365df8"
-    },
-    {
-      "path": "Docs/LAYOUT-AND-MEAL-CAMERA.md",
-      "bytes": 3711,
-      "sha256": "a411757ec39add432eea8b0d91355b2dee3b33c724bc5639cd6ead328b358029"
+      "bytes": 5864,
+      "sha256": "be8ad7eecbdbb78a0aab61e720d37f7ecfbc4a41c77e20520e5324f18e0e326f"
     },
     {
       "path": "Docs/LIVE-CALENDAR-AND-DATA.md",
@@ -723,8 +538,8 @@
     },
     {
       "path": "Docs/LIVE-MEDIA.md",
-      "bytes": 4717,
-      "sha256": "3a8edd9f44c14e1787b98c3b5f035fca3df34ef916bf1100d0683f20bcb6679e"
+      "bytes": 4686,
+      "sha256": "89098d54841016e8411ade794fe64567712f4480a49970335e7d7060dd77ebde"
     },
     {
       "path": "Docs/LIVE-REFERENCE.md",
@@ -738,8 +553,8 @@
     },
     {
       "path": "Docs/NUTRITION.md",
-      "bytes": 9661,
-      "sha256": "263fb0138ae1dbd86acbe7ac0287edac65e2e40b10e217d3817977ca4611b0e0"
+      "bytes": 1692,
+      "sha256": "a0fd1df106c6f6a83cff59bdf768f0a9f7de049719e8e24b4232d8e264ebd862"
     },
     {
       "path": "Docs/Nutrition-font.json",
@@ -747,29 +562,9 @@
       "sha256": "69b01f66bf0cc62c61e0cebad18b59fe7c6be1f43d2e382b8d1752813062eaf2"
     },
     {
-      "path": "Docs/OVERNIGHT-TRACKING.md",
-      "bytes": 3385,
-      "sha256": "99c0e6a49941b3adbc51f4a5f1a21f44e68acd51ce51982d3f6866b5faa21d6d"
-    },
-    {
-      "path": "Docs/PARITY.md",
-      "bytes": 3602,
-      "sha256": "bd2ef643be9d20ea4e20e38713efa2c8009981405800a4836cd3047ad1e0f4eb"
-    },
-    {
-      "path": "Docs/PERSONAL-SETUP.md",
-      "bytes": 2008,
-      "sha256": "9d891d0803d3ad43498f2d34aabef6cd840f399fac41c63d3b760af388d5bb6d"
-    },
-    {
       "path": "Docs/PROFILE-PERSONALIZATION.md",
       "bytes": 5174,
       "sha256": "afe9917dc255c87d109c8ca192e7ad3b001bc46a363d983d63923779b38eb5b8"
-    },
-    {
-      "path": "Docs/PULSE-TRACKER.md",
-      "bytes": 3493,
-      "sha256": "f40d5c063b473790095e214cc7a73a400a534df5bac3f6a2ffba0c7ffcd39e0b"
     },
     {
       "path": "Docs/PULSE-fonts.json",
@@ -778,8 +573,8 @@
     },
     {
       "path": "Docs/RECONSTRUCTION.md",
-      "bytes": 6183,
-      "sha256": "425cc3d69d135ae2d85a3ea4ac8db79de789e8f6697eec542efecfb41c7a8ee8"
+      "bytes": 6057,
+      "sha256": "1fc80d9ab3d14b2e8613768fdf9ffde9a246ed0b5c68266643c57a110f2f8efd"
     },
     {
       "path": "Docs/REFERENCE-UI.md",
@@ -793,18 +588,13 @@
     },
     {
       "path": "Docs/ReleaseNotes/2026-11-17-automatic-tracking.md",
-      "bytes": 4248,
-      "sha256": "15bc5f1b8e98584e7a3677ca70cd51200e96c9b00cecb4565fd0916275f32806"
+      "bytes": 4215,
+      "sha256": "396990f082e9aebdf306eb19db3e53fa1834b134153700229304d9f43f7b8d6f"
     },
     {
-      "path": "Docs/SETUP-AND-TRACKER.md",
-      "bytes": 3991,
-      "sha256": "cc5c8eb0c804b2b56c3f71ea2944d2056947eac3688e495d536885a6330c0c2b"
-    },
-    {
-      "path": "Docs/TRACKER-STATUS.md",
-      "bytes": 2283,
-      "sha256": "7b28148f1677cc86f91f896bf3440978926114cc236492b8756499453c5a2b6a"
+      "path": "Docs/TRACKER.md",
+      "bytes": 3101,
+      "sha256": "6e6ef6942669f5d36bb5f11c09f50b7b96289faec1ed89cd98dd999f4ecf6884"
     },
     {
       "path": "Docs/ThirdParty/OpenStrap-protocol-MIT-LICENSE.txt",
@@ -817,11 +607,6 @@
       "sha256": "93a5b6f4c4fcfbca71aaf17f5758d249cf205d5d1c237becc37f14e43af09f6b"
     },
     {
-      "path": "Docs/WHOOP-PROTOCOL.md",
-      "bytes": 9159,
-      "sha256": "12b8ac48d1b417129e75f7b859935809b59c320e9b3ca6a593eb3e4ed9db7cc6"
-    },
-    {
       "path": "Docs/WHOOP-fonts.json",
       "bytes": 1054,
       "sha256": "241b57afbc55e19b694030eb330ce4d75c166d834f68e94cc19678fda3127e75"
@@ -830,11 +615,6 @@
       "path": "Docs/ZIP-AND-GLASS.md",
       "bytes": 5026,
       "sha256": "ce46674b9aba426bedb6413df6d6d991868ee098b4194c8c66af98becc0d5c08"
-    },
-    {
-      "path": "EXPANSION-CONTRACT.md",
-      "bytes": 1504,
-      "sha256": "09305f6089094c7f742a7f98629492c322d781a1be00fcbf8c78365405562265"
     },
     {
       "path": "Examples/example-day.json",
@@ -847,11 +627,6 @@
       "sha256": "501760e8b44da41fcb0a38864979a4ed163b24df035cfd070c224df13bcd0b84"
     },
     {
-      "path": "IMPLEMENTATION-CONTRACT.md",
-      "bytes": 4828,
-      "sha256": "abf522ee25d5eb580c83c95fe3406e19d9df4b1cc7f97d7cfc7008d8663f4076"
-    },
-    {
       "path": "LICENSE",
       "bytes": 5603,
       "sha256": "6581224cd341c05996116bcb6c24e3b1fb36e03c3b0b3b78147a3ac17464542c"
@@ -859,7 +634,7 @@
     {
       "path": "LiveActivityWidget/Info.plist",
       "bytes": 752,
-      "sha256": "efb5963747e1d510f127918c846a32948545ea5e9c711fedc24c47a600a8da02"
+      "sha256": "090cbca4434d4d61dbfa4215d84c1a5fbbc2fa885b7a5dce5898dbc845bdde7d"
     },
     {
       "path": "LiveActivityWidget/WorkoutLiveWidget.swift",
@@ -868,18 +643,1183 @@
     },
     {
       "path": "NOTICE",
-      "bytes": 2643,
-      "sha256": "95cbf55aa2366b82e690e0c233c3f036d050e1d8c212726ceb289303dc265cd6"
+      "bytes": 3110,
+      "sha256": "4d8c5fe0b0b2c98355e3766241c995f0f4de69fd9d6d02877d6fe7dfa78850c4"
     },
     {
       "path": "Package.resolved",
-      "bytes": 397,
-      "sha256": "1d246a91e259fa3714b3baa8f8583622940771136de393b3e9162f467c428480"
+      "bytes": 663,
+      "sha256": "263c7f08db1fdda36bd5e64af8b5084c33c45d0de5d74676a3db22b6ddd3a9c3"
     },
     {
       "path": "Package.swift",
-      "bytes": 723,
-      "sha256": "01b685e87c695448eca02ac1368a1c86014e1258ee03ddfe15fa1a0e0f86a034"
+      "bytes": 1412,
+      "sha256": "f7c42f2a9763899644b734c694c79ba3d39bf816a230eccf8b039a839d70f6c5"
+    },
+    {
+      "path": "Packages/OuraProtocol/Package.swift",
+      "bytes": 354,
+      "sha256": "f02f7d6f402c796e6c44c8860680f10c38835076da202b85017f41af539f282a"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/ActivityEstimate.swift",
+      "bytes": 5979,
+      "sha256": "b98e63c60b9b22dcbed3a3314163777599710ac6b63429d8057e0a6db857a302"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/Auth.swift",
+      "bytes": 13079,
+      "sha256": "5c9c2cc0ce72c63d46dadfdb2e324d594bf44924faec311ddcb2fec036097249"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/Commands.swift",
+      "bytes": 14164,
+      "sha256": "7ad6338b3b7cd7f34c9531a5bec0c90b17f6f0b1bf4a7321da02ad9227fd2c20"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/Decoders.swift",
+      "bytes": 44029,
+      "sha256": "eb3840e670fe582d7b5af8c8c867b0e6429630576781af0e4b211610676c9f2a"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/EventTags.swift",
+      "bytes": 9318,
+      "sha256": "e0cbe90653b7e6eeefc4e019375ccab9d4e22fb19f34bf4fd768be9e8968a69b"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/Framing.swift",
+      "bytes": 15564,
+      "sha256": "fab4ea35f40cae0e6bf02d4cce1477a00fd59a5b277b646d9711f341ce55fade"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/HypnogramAssembler.swift",
+      "bytes": 7683,
+      "sha256": "d1b30cad33979009b6f0e6124bb66c48917f7c72588e4106913259bb519b4336"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraAuthWatchdog.swift",
+      "bytes": 3765,
+      "sha256": "2d748811682b149e63f89d29c7ae01aa80c192e290a9d000fafa320285fa0e4f"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraDriver.swift",
+      "bytes": 37935,
+      "sha256": "4143b9ff62f74f19282e95b1eddbe05fe3396b8bdc37e155799a6d45db7c580a"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraEvents.swift",
+      "bytes": 34168,
+      "sha256": "d10369eb47e1ea19d2e65b588e2a8f322e20765661efa5019187bd296cccafae"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraGatt.swift",
+      "bytes": 2587,
+      "sha256": "de973b5623a6950fb6700d51cfa8cbd0837b72f10d8216c7a49ec943877c176c"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraHistoryDrain.swift",
+      "bytes": 12255,
+      "sha256": "80773b9ff5204f59a83f0b932dc5cf632994553232179c5e10be904230b7abf0"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraIbiHr.swift",
+      "bytes": 2506,
+      "sha256": "067907e10533704ab8a1a3ebcafa35aba1a59df277ba92118ad3c932b8770828"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/OuraWear.swift",
+      "bytes": 4393,
+      "sha256": "da0e4c7b29d55e4ccd4a0602f329c2d9e8163ff4f7b8e5a8c807b4e699deb1bc"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/RingGen.swift",
+      "bytes": 6476,
+      "sha256": "9f40e68c6b25dd613ce830ed3df800c42fd423ec9624142c9460f12e7f3330b7"
+    },
+    {
+      "path": "Packages/OuraProtocol/Sources/OuraProtocol/UserInfo.swift",
+      "bytes": 10912,
+      "sha256": "9972aa91cd3ba4ac7d33a4543bcb9a965ad0f074fbbdaf1fca0a5238a2de9c7a"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Package.swift",
+      "bytes": 483,
+      "sha256": "f75a3207bec76655c42999fbb70280f3b8684a0e35b7a6376725779923c90e4e"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ActivityCostEngine.swift",
+      "bytes": 11975,
+      "sha256": "63afcfe7a50cb4ff1c315f50ade787f90fba7041160dbc34ea00cdd19262fe15"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ActivityHeatmap.swift",
+      "bytes": 7639,
+      "sha256": "771c6c373b606e79a19cb03dbdc9b48a3ec5b5f501cf36759df20fcf93b29014"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AdaptiveExpenditureEngine.swift",
+      "bytes": 9928,
+      "sha256": "95c5e6f78e821075e4020715ca98b8a751f21f2eb87eaaedd958aeac902efc19"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AlarmReadback.swift",
+      "bytes": 5678,
+      "sha256": "cb16785d6c149c4aa81bf4d05ebeb181ad32a53fd3b774a0ad492dafc5a7b34a"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AnalysisPhaseTally.swift",
+      "bytes": 3012,
+      "sha256": "26b8619281d2a3af1dba4691152bce9b64f442240c03a40fd046ee750820acf6"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AnalyticsEngine.swift",
+      "bytes": 128991,
+      "sha256": "da444913005103ec6931689b433c762feabb1ff1ef7ac03a476b78aaf925fc62"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AnalyticsMemo.swift",
+      "bytes": 8238,
+      "sha256": "76c41fe25f07c1b986f01de15212fc0461bdbbdfea7cb22217f93f6f227321f9"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AnalyzeRecentDayCache.swift",
+      "bytes": 6947,
+      "sha256": "30b95b4d725449cd2eb1995633b95cc8205b67e7ad3d6d1cc548564cf7f634a3"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AutoWorkoutDetector+Trace.swift",
+      "bytes": 25841,
+      "sha256": "486212b107ea64455ca06c74dcc489c08fa721587b746cc9b3360f44cc4fe676"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/AutoWorkoutDetector.swift",
+      "bytes": 12159,
+      "sha256": "79eebfe8b17f1bcb5978a08703c51f6a24a962667dc88c23c5a3c2c96ff9d4ba"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/Baselines+Trace.swift",
+      "bytes": 10885,
+      "sha256": "e474c4f080572bdd81563eca16b6ff06efbcea2d75b1532c715665cfbb3c0db1"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/Baselines.swift",
+      "bytes": 40182,
+      "sha256": "4c2a78e0795eaba7b7e27f0a273f513686377097d19d30fec383224446c56862"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/BatteryEstimator.swift",
+      "bytes": 31185,
+      "sha256": "553694fc8ac3764077a1b02fcd07ffc3d6ed87a1c7e2922063842149f2bbb87c"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/BehaviorInsights.swift",
+      "bytes": 11493,
+      "sha256": "2f8deed863eb6daa131db1697686477c644a547609fcdea3972639ad0b14968c"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/BreathPacer.swift",
+      "bytes": 5456,
+      "sha256": "e66615a077a11222828e5d23c02e6147f0cee000d31836cba06113c00da0f54d"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/BreathProtocol.swift",
+      "bytes": 5392,
+      "sha256": "faa9bbc4900f10e3462c84847c6395b4065c983439a4be311fb9fee812a9e51d"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/BreathProtocolCatalog.swift",
+      "bytes": 19095,
+      "sha256": "6ee227a39ad08b8c3b73ed71da63026e62ed22ff53e54e1df4ef64b030d35e12"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CaptureAccumulator.swift",
+      "bytes": 6710,
+      "sha256": "a77d111a0909b624e7afafcf7ac2923c3aea57e961ccd46b9f3d24af2ddcc375"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CaptureCompleteness.swift",
+      "bytes": 9730,
+      "sha256": "3d95c86ca13c588eb8efe73b5f5a324b29b3d86670e992e6e0c2196ef7c2a6b9"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ChargeBaselines.swift",
+      "bytes": 12070,
+      "sha256": "5f622439b6d3fbe03407a8ed0019384c64bd89ffb32256de847643b7085acc40"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ChargeDrivers.swift",
+      "bytes": 20937,
+      "sha256": "8d088e66063a7457799c2329e3f2003f6c19b2295769755c7533dbef00c0f97c"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CircadianEngine.swift",
+      "bytes": 27103,
+      "sha256": "f3cc53b28656450e04716c8f546a4941b2329e4af5d845cc12d7f5fbc27ae6ef"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ClockFormat.swift",
+      "bytes": 4178,
+      "sha256": "3f0246d5661d8a3d41e833cc3b41bda5604e958d49ba9f2c4394ec15b51a20b8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CoachSuggestions.swift",
+      "bytes": 5275,
+      "sha256": "ddf0b1dbc601c41a0517633a1965984a0288087c11ac91e096da66faed85589b"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ComparisonEngine.swift",
+      "bytes": 8742,
+      "sha256": "353b4554c7ea06a086e77c9260afb88e7e04d68e624473aa58d0ecd11d77e606"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ConnectionReadout.swift",
+      "bytes": 27498,
+      "sha256": "ef4d4f2859916890de9cc7b5b2e2f0a10d6deff5b8139f90e644f72cc8cf1ea7"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CorrelationEngine.swift",
+      "bytes": 7624,
+      "sha256": "705dc7371bf39bb971e633a89a7477b73c113ebd3d59a1d729846d360d4426b0"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/CyclePhaseEngine.swift",
+      "bytes": 18063,
+      "sha256": "79217b6c347b55188fea9360d3300eee6e125bbe27a2b330efdb477188a772c8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DayCycle.swift",
+      "bytes": 3774,
+      "sha256": "241f18468d0a60190a972964688293f70a302a4311c9d731660ba5a7c93e68ac"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DayOwnerResolver.swift",
+      "bytes": 1095,
+      "sha256": "ef29e8e0f233fdb722c590262a5360f8cda2481d8ed2ccaa67cc72423b5a4a20"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DaytimeBaselines.swift",
+      "bytes": 10968,
+      "sha256": "b8edac7f6db5f9608f3e1c1b2972df2864fa054093a60301f6c269ba0fad940b"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DaytimeStress.swift",
+      "bytes": 40768,
+      "sha256": "44003f0cca2b00b07215ed9223defd90b0d2f4d6a666815cefd493d4d5b3b823"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DisplayTrace.swift",
+      "bytes": 9978,
+      "sha256": "fab21bb2bd97389582da82ccd441fd0399c79a35c108b9c5fa045b4548406d79"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DoseResponseEngine.swift",
+      "bytes": 12362,
+      "sha256": "e8fa06214d98c3af6cd4179ce9acecf63d637c69f8674d977b7a9024e4dcd5a8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/DoseResponsePriors.swift",
+      "bytes": 4914,
+      "sha256": "cb6b993455fadbeb90405014f9a6d6ba69148518c1785f155b0222cef4fe8ed4"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/EffectRanker.swift",
+      "bytes": 10523,
+      "sha256": "0bf31ab78838f8b5c65b38625311d293df4149f94fb236887829c5b98743b61a"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/FitnessAgeEngine.swift",
+      "bytes": 15631,
+      "sha256": "eb8a99a86458b3f3dbcab1074c4715e581bb6a8f810a4d16a2caa9c3449506fd"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/FusionResolver.swift",
+      "bytes": 5494,
+      "sha256": "2d3317a746ac29426b849a60ae1dd245c6677b350923826171c0eca2ffb20b89"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/FusionTypes.swift",
+      "bytes": 6027,
+      "sha256": "8d78a2b95d46d07ff4d686938b2532fe18dc1e741f8dff000e8be69bec9ba9e8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/GuidedCaptureProgress.swift",
+      "bytes": 1535,
+      "sha256": "b7679dbd4e90dd7c94ece76338aece5c897b9a5ba26d1ddf308563c5fb882f75"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRDownPacer.swift",
+      "bytes": 7617,
+      "sha256": "5d3464fa6ff8fc3e90fa97ab5efe9fb1f4b63a4782c96f3b8473dea32145d0bd"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRVAnalyzer+Trace.swift",
+      "bytes": 4130,
+      "sha256": "8251bc1d8cf36e4544d723cd56b6f6092cfa763a5f32a866da4d87ab76254d21"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRVAnalyzer.swift",
+      "bytes": 59392,
+      "sha256": "4d98e0a72f9436a08350df42068a4e78b3a8712a3c97c17eae9cb5897d227b36"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRVFreqDomain.swift",
+      "bytes": 11452,
+      "sha256": "b7f0d8a05067c0024bfef7d20cc9588a5a90ecfa95fbd92c30203492bc7c63e4"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRVReadiness.swift",
+      "bytes": 8825,
+      "sha256": "3bd62ea11276c20ae2f93b406434d9ebd7232546bed9ab12aae8e2af911c5b10"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HRZones.swift",
+      "bytes": 9550,
+      "sha256": "21170d339846a41d47b114199e9802b846aef57319cd2ec5f8cc5643aab1bea2"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HeartRateRecovery.swift",
+      "bytes": 5010,
+      "sha256": "5e76501fccd8fa926adf9da73ee04ea19fb8f5ed3211816db4458d28ba53d45c"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/HydrationGoal.swift",
+      "bytes": 4988,
+      "sha256": "0b4860679394f782c998cccb1fa4bf7b306a01b6ea7ab7bd3f34e0a10f3dd805"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/IllnessDistance.swift",
+      "bytes": 10821,
+      "sha256": "92b48f7d1ba7e3dc5714adc78c2caa07f9ec4e605cfeaeb04d40c51bf9638d7f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/IllnessSignalEngine.swift",
+      "bytes": 15629,
+      "sha256": "1227ef20af0d52a89e860b961c1080cd3d39e71bc42c829b4e407f38700f19b0"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ImuFeatureExtractor.swift",
+      "bytes": 5543,
+      "sha256": "61a11c0a2bf4747099b7d9c88c0efb75cb2f246d0c36da830c981b8115c7fdae"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/LabBookProjection.swift",
+      "bytes": 10226,
+      "sha256": "9fa164843440f8ab86de0e49b9867df7c940aedf10ae6a93d0c6ca2aa1107853"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/LiftMetrics.swift",
+      "bytes": 13819,
+      "sha256": "7b0fe386fb99446f97b6076b31f86f81396c37c76f0361a73dc4c6b27cbc6e09"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/LivePersistTrace.swift",
+      "bytes": 14846,
+      "sha256": "e6135aabd792539e7108615312dd54e87bde8d58b2334db291a53fd60e4f71c7"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/LiveSessionEngine.swift",
+      "bytes": 15705,
+      "sha256": "dd0af0c91c7b7523ee5d9aa519dde877aa91576a4973a84d523db4192760f6e6"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/LocalDayWindows.swift",
+      "bytes": 17761,
+      "sha256": "4e9e54dc0e4a6ab64b29235cb10630eb94647e67c6f94c0ddf03fce3ab8b995f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ManualWorkoutRescore.swift",
+      "bytes": 5614,
+      "sha256": "00f3f81168f086d06acf937a505227669009ccd68ea6db2db5448be8a4052c50"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/MetricArbitrationPolicy.swift",
+      "bytes": 11097,
+      "sha256": "4a6043ce4f9bf354ea7759589d2ba77a344c8886249a1eeccd28e48fd94b531d"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/NightStandDown.swift",
+      "bytes": 4930,
+      "sha256": "60dfee8df4187fd7ae1fb8dd0c5638ef3b4447414a71de3e249309a211e0e9ec"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/PhysiologicalSteps.swift",
+      "bytes": 6384,
+      "sha256": "69572f8e24302baaf75ab8eec139418d582224c0827fcc35599b06a87d4e6d2f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/PreSleepHeartRateFeedback.swift",
+      "bytes": 16014,
+      "sha256": "7b85be312b1daedf1d6916cdf15c13c52c0783dd5ba36915692a36c009fd0e21"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/PrimarySessionRestingHR.swift",
+      "bytes": 6140,
+      "sha256": "1a131512e0194aff6a00f906f9c8125637b2a6ed7939da05baa50eb8559128ff"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RangeReport.swift",
+      "bytes": 22359,
+      "sha256": "ddc4040271bf3b545e9155e3fd3fa9f72c080bacff7417258c4ea39dbd843947"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ReadinessEngine.swift",
+      "bytes": 21077,
+      "sha256": "87784eed29a8df4f8dbec298c818ad21b4a98af67468bdcf1f93af026fd2e51e"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ReadinessTrainingLoad.swift",
+      "bytes": 2016,
+      "sha256": "1cefdb448e0f5f975b87bd2ec21b1af98f6f9590143e562617e0a5bb5759baf0"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RecoveryForecast.swift",
+      "bytes": 11559,
+      "sha256": "be062fed8a0b0e550326968bba082c729064902d2910a26ba7df9ab61fae51de"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RecoveryScorer+Trace.swift",
+      "bytes": 11727,
+      "sha256": "474d64baf80b425d9b698d48f011f4fab792aa30075a9d3903a65f8c7906dcc8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RecoveryScorer.swift",
+      "bytes": 26727,
+      "sha256": "58877a85159438f1e33eb968391f5d32f4ae1afc8529b8eff0064cf9602d92c2"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ResonanceEngine.swift",
+      "bytes": 11998,
+      "sha256": "7ca4c091d18d4200e489f3608d00178467feb72df01481e402e0440fd0db5149"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RestSubScoreTrace.swift",
+      "bytes": 8714,
+      "sha256": "8553f9897f88ad38b2f13f3abda6abfdcd01f3581a4e29df1af801934266dfb8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RhythmExport.swift",
+      "bytes": 4246,
+      "sha256": "b270b883b539a6ba86b315211fe58324d22b401a9dd0d0bfe169e8a109a794df"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RhythmScreener.swift",
+      "bytes": 28709,
+      "sha256": "8da1a4ea91f19a003ec0e7abd3ce516c963ca395248458f690a8e0225a66a817"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/RrEmissionStats.swift",
+      "bytes": 11730,
+      "sha256": "c15827d04b597146503570bab9f1d72925e8b2060aa1b00facc452487919ac0e"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/ScoreConfidence.swift",
+      "bytes": 8017,
+      "sha256": "a002c849b336de27f2094c25bf02025bae3273c9f5bbfb5ce7b2ec52389c6379"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SedentaryDetector.swift",
+      "bytes": 17775,
+      "sha256": "03946e6f27f6706430f4d94e81648c8ec2803870f4f93aa6faeb5995f86a53b3"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SkinTempBackfill.swift",
+      "bytes": 9437,
+      "sha256": "231a418213cad8a3c56506774ced81b73256a12d6d4c5ec8a0f667c9edaf663c"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SkinTempDisplay.swift",
+      "bytes": 7116,
+      "sha256": "b211c9f7c1c412d2e82016d181d6c85dd862626a34fe93b24b02b8ded71da033"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepAwareStepCounter.swift",
+      "bytes": 7074,
+      "sha256": "7d01b977b9b8d7b01847b6001cb65d6c61dd21b721f73c08a889564fdfa05e34"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepDebt.swift",
+      "bytes": 8844,
+      "sha256": "0d28b3cd1b51bf44c3041c8bb276d153a3777ee9d6caa6cc935f62a98877f7a8"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepEditGuard.swift",
+      "bytes": 5371,
+      "sha256": "e018beb44ca029a85d413b803d4d8a1a472a134b8288c6ec5ad87a3afd8b7731"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepHeartRateContrast.swift",
+      "bytes": 5622,
+      "sha256": "fed7fc49ab4c01e9373443a8b00307dcfb73739dd833f532828298b44f48a5fd"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepNightLabel.swift",
+      "bytes": 3091,
+      "sha256": "b66573f6d2f5ea27af327b6c39c922e1cd57248bb1979f4041b81c977d1d44be"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepReadout.swift",
+      "bytes": 8229,
+      "sha256": "14f173cc04b10bef574c36787e6f96117343574926619f29349b4cc18bdf7fd0"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepSkipSummary.swift",
+      "bytes": 1777,
+      "sha256": "cbe9a1438ee165165ed5959eb5810f0a7b0e892ac99138e1c6b16e22921aaf07"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepStageTotals.swift",
+      "bytes": 54939,
+      "sha256": "770208eb45bbc2ceed09bc8a98896bac4e7d52435f7e09f80332a4c7e78bc57b"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepStageVocabulary.swift",
+      "bytes": 1720,
+      "sha256": "83b5e9e7033d126f6bf1b6fc00b3a1bab3f6fb18cee90bae8b0ff3ade4c47f8d"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepStager+Trace.swift",
+      "bytes": 6132,
+      "sha256": "618a6d072c46b08a55f18df4d3afbb39470af77c8cdbc648a296414b98953a7f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepStager.swift",
+      "bytes": 199049,
+      "sha256": "c54771a1282022a6b007c2fa36c448ae5face71949f0ac9ad1cae46b3a67dd39"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepStagerV2.swift",
+      "bytes": 41886,
+      "sha256": "56abbec03d9af8002ca7c3d4283bdfdc2137a1f0c9bd003dca0aeb630da1d150"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepWindowReclip.swift",
+      "bytes": 5262,
+      "sha256": "0a06b00d9cfe1bb792474ed21231d868b2af14b8f1a425f3c889e604e52f6ee9"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SlidingStreamWindow.swift",
+      "bytes": 9343,
+      "sha256": "f3714a1cedf82a2f83febad9511ff9a51490ad8e0e29fc1095e86d9a48ace120"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/Spo2ReTrace.swift",
+      "bytes": 4440,
+      "sha256": "ba7abae6ebc4f3a466a7cee65d5d866b9fd912ac3295d13c19bb7f61924c185a"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SpotHrvReading.swift",
+      "bytes": 6024,
+      "sha256": "5c83413a77da948a3ae6b7f64854cfb945d49c811aa1e5c038f1d31bf2896478"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/SseDeltas.swift",
+      "bytes": 6813,
+      "sha256": "21ed454fd144043b3f6b0e0409ca23859d0ae0d16653feccdf6a705ed0855642"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StagePercentages.swift",
+      "bytes": 2162,
+      "sha256": "d3ab7fb35236a3d61bae0e0936a81f01c2d15390d4744f88b13077ef9daa7c3f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsCounter.swift",
+      "bytes": 3293,
+      "sha256": "344b72f76f8dd3d2411e59c9caf9dbe757e2d83c9135a5575e3ee95749cf6c29"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsDetailDensity.swift",
+      "bytes": 7071,
+      "sha256": "16c75c9ddb7259a7a8d21769ef6d077b9738406e2e947a5adb4aa8cd3b6c4242"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsEstimateEngine+Trace.swift",
+      "bytes": 10143,
+      "sha256": "8b947428fda8f4a3ad1501e90b8a297c5de8086f20a5340a4e10bc7a79d8f9c2"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsEstimateEngine.swift",
+      "bytes": 16354,
+      "sha256": "6a09867f64d140679d85a60f4361deb5dc08c6b2e2dd84f0b2230abf2ff2133a"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsMotionCache.swift",
+      "bytes": 7196,
+      "sha256": "61029515167d4ebbd70ec69a2132a1fcf30a64a7bf65baa019cef8b6a8fce58d"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StoreProbeTally.swift",
+      "bytes": 3889,
+      "sha256": "45fdf337eda80e276fdc95b7b5c74ce329a10ab1bf533af1b20278bf1f27ebd7"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StrainScorer.swift",
+      "bytes": 43648,
+      "sha256": "b514d8cc70d51501d84667d9ef18dc4d34fd8ca0f6b6aa7c28f2f05844ef9c03"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StrandAnalytics.swift",
+      "bytes": 981,
+      "sha256": "8a4b49e6aae4a6df6e110442d27bc2ca0fbe0d30aece46951873e2df3c88931f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StrapComparison.swift",
+      "bytes": 3121,
+      "sha256": "8bd98bc77d393cf3fabf8c6d9683eb50736728e4f5638c5b140ecf896416593e"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StreakCalculator.swift",
+      "bytes": 3145,
+      "sha256": "6faa58a1d4faf7a9805a26e3f738a426f4bf43e235558b18cf39b1ee191e8ca2"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StreamReadCap.swift",
+      "bytes": 6609,
+      "sha256": "c4dde02c7efc8688d08c18ca9cdace8e22fc457c66cc9f1b241d0850fcdf7edd"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StressIndex.swift",
+      "bytes": 5416,
+      "sha256": "2839176740aa38bbe1f655951f2f64af41259b900933321348989e1f6b5af6f5"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/StressOnsetDetector.swift",
+      "bytes": 16882,
+      "sha256": "8ba2dd4c07b6208794ea4654a765a909bd12253ef75858d75088ef4d1ff85a4b"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/TestCentreLayout.swift",
+      "bytes": 3724,
+      "sha256": "3b75e9b22ba12c160e63da1e6f4de4e09990bc2a66aad91678a85d842ed2b78e"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/TestDomain.swift",
+      "bytes": 1968,
+      "sha256": "12d80112bfcf3c8e40a27d9755fed72d1249ee1a217378db8db778f18bc46c93"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/TestModeRegistry.swift",
+      "bytes": 11890,
+      "sha256": "16aedfd1a5a22013284445e6c6f194875e485495d50ee4bd8616546b581574d5"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/TrainingLoadEngine.swift",
+      "bytes": 12132,
+      "sha256": "283122726dff59e3576848db3f9a7254ac2a29719d20660a4a0aaf06ee5eb487"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/UniversalTrace.swift",
+      "bytes": 6679,
+      "sha256": "25b3293e3681a9c2942905a7fc6759adcbe4dfc9e3fbb227d1c32676170f2eae"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/VitalBands.swift",
+      "bytes": 7023,
+      "sha256": "5cb1ba7f10f9fdb2e807dba0ffcfc98853bc673e347ba22bef6c82e8e96e317b"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/VitalityEngine.swift",
+      "bytes": 10422,
+      "sha256": "35bb9ba5068085716be9193b6982e48d9cce1823588dcf66cc22f56567f258a9"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WakeMotionRefinement.swift",
+      "bytes": 20324,
+      "sha256": "e2e3109f940fed30b69b047f71b296d26e63cce0cfb67c873acafe189d2b1949"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WatchRecovery.swift",
+      "bytes": 6981,
+      "sha256": "e931f95930c22f703bdf2bfab9eb4ffc381173b5425d708dd50b86e084f086bf"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WeeklyDigest.swift",
+      "bytes": 24319,
+      "sha256": "b92656e761198f99e484ce24983d07a27834c0f60ca297ab8f10ccaade08df53"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WindowedStreamPlan.swift",
+      "bytes": 6357,
+      "sha256": "7a930f9b76182f0a11750b37d87dd9e07838c4b5c3cd5a9266613f1207c57f10"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WorkoutDetector.swift",
+      "bytes": 47766,
+      "sha256": "c03c1a437db0a2a510dabb8908a2e6e0def9efc2f56dc3bbc0d58d825266ab0f"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WorkoutTypeClassifier.swift",
+      "bytes": 23013,
+      "sha256": "5f279b16587671d9257027669be9726e0aa63e4e54f851498e03881cbd906a89"
+    },
+    {
+      "path": "Packages/StrandAnalytics/Sources/StrandAnalytics/WristWearRecovery.swift",
+      "bytes": 1691,
+      "sha256": "12048abd651bbc80e807d212993d9fa5826e3dd26157e78bebe98bf23780e991"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Package.swift",
+      "bytes": 432,
+      "sha256": "7c5dc9cd8aa560a0c996119c7499f7ee3978b52b0c42047f5c311cff179493e7"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/BadClockDiagnostics.swift",
+      "bytes": 2115,
+      "sha256": "938c7b300a3150cf4bff0142fea33b2185be61370741c2179d1114d8e812f236"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/BatteryPackInfo.swift",
+      "bytes": 9019,
+      "sha256": "0438a9045e76a73f47617e48a8198ae0d2f3761a8d8d2ef2e9d02da738060751"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/BodyLocationProbe.swift",
+      "bytes": 7621,
+      "sha256": "ed4f9c010276eda75ae459dab25b54644d4d6971e5fab43653d256bbe223395a"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/ChunkClockDiag.swift",
+      "bytes": 5790,
+      "sha256": "537bbb8f9c077e112e45b44ac464660b0bb13fc2f7ea7438a7a8869ffc316d73"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/DataRange.swift",
+      "bytes": 8213,
+      "sha256": "f8981226d11702f694f00aa74a7aa169d122d8dc678a0818f3c0347e4b8af7a0"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/DeviceConfigReadProbe.swift",
+      "bytes": 35444,
+      "sha256": "cbdf5da6d95c95b5e93aebb199d805b49a6a9cab2313781d81d28595cc1e897f"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/DeviceConfigWriteGate.swift",
+      "bytes": 26739,
+      "sha256": "690893073eaf926e8a6cdaf3bafaddbc73a4b2af3b810e5b3534bd0a2eafeb78"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/DeviceFamily.swift",
+      "bytes": 14098,
+      "sha256": "5f60e7fad1e5fb9c2dfb6d8ea66b21ee44a625071d81ac3ab196b8dbff4d04d3"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/ExtendedBatteryProbe.swift",
+      "bytes": 5722,
+      "sha256": "a2d993b1ff2e65476564221d6af6f418347ee23c642af5cb8ef6c5a6f08ed42c"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/FTMSDecode.swift",
+      "bytes": 17654,
+      "sha256": "0df18cebf04d9b6a9a96d27f2d50d9e5d5c749487552de6a4b61bfb3407b7a9c"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/FeatureFlagProbe.swift",
+      "bytes": 47687,
+      "sha256": "d4cbbdf371a9efffcd31a65871514a9fbe9aba98b18a211d4ed5bc0a08db570e"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/FirmwareGateDiagnostic.swift",
+      "bytes": 2178,
+      "sha256": "d026f972e522b183b99c50182827f8e2f77c699ef3df527aaf6c4e20189bd90d"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/FitnessSensorDecode.swift",
+      "bytes": 20377,
+      "sha256": "fe1559df21d746f446a10afae6f87dcf353516175db63ce65d5261dc68916a6d"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/FrameDiagnostics.swift",
+      "bytes": 9390,
+      "sha256": "40cc247e69dd0406ee8e4472682d0f521332cfa7ff17db0ca4a5b39bd49327a8"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Framing.swift",
+      "bytes": 24789,
+      "sha256": "29492b9b371eb3e0ce222ea1890b16d320a5ddf85d7bccc2a0a4125644aaf5c0"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HapticClock.swift",
+      "bytes": 6516,
+      "sha256": "48e89de84b0c9ac1a4869ea148289a94fa2f756dedbc60c6b2ea05aa1d5856b2"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HapticPayloads.swift",
+      "bytes": 4692,
+      "sha256": "7f2a702a40eea34590ad3c2333f101be085f0fc01db065a413058c9ce2472aea"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HelloIdentityProbe.swift",
+      "bytes": 5671,
+      "sha256": "3f4ea775285579700b939f860683ca088e40981471731d46145bac4cc1fb9a7e"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Hex.swift",
+      "bytes": 1469,
+      "sha256": "f73d908f9c277a20b9c90ae335c09e4b63309149adf8769d11ead00d64c7bfc3"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HistoricalLayoutSupport.swift",
+      "bytes": 5426,
+      "sha256": "5a3a79efe16373382e7874402d2bda34eff20ba97b0ffda7a3c56a57e6ccf8ab"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HistoricalMeta.swift",
+      "bytes": 2668,
+      "sha256": "195d17b472eecbfbf50858666785a980a01717c01ba83a24c3c37d48404bf029"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/HistoricalStreams.swift",
+      "bytes": 43507,
+      "sha256": "caad5473ece07066305b34ea17edf6aa8cdded792864fef6f88fc833b62debca"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Interpreter.swift",
+      "bytes": 74838,
+      "sha256": "d75ed87e68b5005f4ed6877bcac049286aadd69d8eed4aabf3dc054c423acb72"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/LiveSessionHaptics.swift",
+      "bytes": 2745,
+      "sha256": "d60a8c968022292f317f8ce97a882ef49805ca8fcbeb6ded1749034704820783"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/OpticalExperimentAnalysis.swift",
+      "bytes": 15852,
+      "sha256": "969394431cfdfe81ca81a74c85bba9e8b49b824f938c297b94247405bccab066"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/OuraRedrainCollapse.swift",
+      "bytes": 3869,
+      "sha256": "1e3b0d234584fed4535608c0ccce4063445f7177213762aa186487e04984c771"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/PostHooks.swift",
+      "bytes": 25803,
+      "sha256": "bc94b9db44c2b09a0ce135f9158674842145284b125dd9aa5f7db612acffc319"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/PpgHr.swift",
+      "bytes": 11100,
+      "sha256": "765b02357cdd45eca7f4050eac432919989f3c8ff27071f06053d61be0b15667"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/PuffinCapture.swift",
+      "bytes": 6407,
+      "sha256": "4a44ea7e679700f753ce6a2034eee69d6f700f26b28b15006a00b71eb040a41d"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/R22Disable.swift",
+      "bytes": 29979,
+      "sha256": "1aa09d5dc7e8f9d58a1bc99ce52dac5e40e0729878a51af1fe136fa9ddb8e313"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/ReTools.swift",
+      "bytes": 23329,
+      "sha256": "a3554b0538f330f2da6ac97fd4fb01bbf1cde95405afc00d9c73e06c88d20c9a"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Resources/whoop_protocol.json",
+      "bytes": 12330,
+      "sha256": "c187c53bed823e9b96299798a0eed5c4ff8ca1002ce7ad263a5063fa4056daf2"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/ScanAdvertisementSummary.swift",
+      "bytes": 5003,
+      "sha256": "a7600d9fc4b187f7f1154609c5c410463da5a7faa34ff63131c84c9b49f5e1ac"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Schema.swift",
+      "bytes": 7190,
+      "sha256": "29e4c61e0359519042f94c93d016bf893c8c63599b9635599788f5cb56bf291b"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Streams.swift",
+      "bytes": 60630,
+      "sha256": "45a54c1181bd9ecb963311ce44f8f8cace3a766ec8b20c4370999bf889f14c6f"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Values.swift",
+      "bytes": 2121,
+      "sha256": "d5ef2f21c2098f45ca2ce292e08e02fe625b80710286f0dab18b2eafdff08fb9"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/VersionCheck.swift",
+      "bytes": 1305,
+      "sha256": "a66955962cd39dc61be13b6b35e60fc499888aec89abfa62d1620df6fd310ca7"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop4HelloSerial.swift",
+      "bytes": 4257,
+      "sha256": "28dded5007636a0f02ed1f9e737bccf61b123a7289a5781c76c752ec45cb4f81"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5Config.swift",
+      "bytes": 15408,
+      "sha256": "7652e0c1cc5a2b3298f34b79f212832822405110f51a5fcb629b0277f0bef5f4"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5Ecg.swift",
+      "bytes": 59073,
+      "sha256": "7bbb9e365a4c50a73aa461ed6b6a113eeafe1724cd9b1080416f011a29c0904b"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5EcgProbe.swift",
+      "bytes": 23645,
+      "sha256": "2cff6efc9dc3564d4ef89ee05617242ff1cb599eed26d789c3debf1229aac6fe"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5RR.swift",
+      "bytes": 4298,
+      "sha256": "5036fe7cb9c1fa378aba9f3ae18c9d1596775900cee774437ee60595fc8de0d1"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5RawImu.swift",
+      "bytes": 6267,
+      "sha256": "7e36167e79b64ac17c47488cee7cd01184b00effbdda54e627d4075159b53c60"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5RawOptical.swift",
+      "bytes": 15012,
+      "sha256": "be31013ba6418f5d775e42ddecaa0941b2e805d1d6168731faf7cbba659f1f73"
+    },
+    {
+      "path": "Packages/WhoopProtocol/Sources/WhoopProtocol/Whoop5Variant.swift",
+      "bytes": 5319,
+      "sha256": "830975234f1366052130d00446c868ac8cd1101b72b892215eef17bb0191f8e4"
+    },
+    {
+      "path": "Packages/WhoopStore/Package.swift",
+      "bytes": 729,
+      "sha256": "48374a51633e1cfe121f7f885f2680ea3a8e7a1e13ce753de8bb418c9f418ced"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/AppleStepHourStore.swift",
+      "bytes": 1875,
+      "sha256": "1340057afd68c70518d168f621184139801852e15bb1a2fbcff4ed8f0f6ad6cb"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/BackupProvenance.swift",
+      "bytes": 3150,
+      "sha256": "565299143b301b0812c420d38c26273c18ea22d54c872b7f4cc3468c0d4fa3d7"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/BackupSettings.swift",
+      "bytes": 10557,
+      "sha256": "5c300ce676972cc9f24219ac8450ec3a731d31c322b558d94050ca466a5d8270"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/ClockRef.swift",
+      "bytes": 1068,
+      "sha256": "980bf0e0052c1b17a1d971f2985c9c1dca8028f78e898feb0ac87850674a5856"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/CoachMessageStore.swift",
+      "bytes": 3264,
+      "sha256": "b500cca4428ce57d90d60139a38d70e6dca0a89affeeb6b4022005573e926915"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/Cursors.swift",
+      "bytes": 1331,
+      "sha256": "f5c341cf6b7174b4133a4c802f71788a215a74b2914bebeb48209121bc5b83b7"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/Database.swift",
+      "bytes": 79007,
+      "sha256": "dfbc8b4a644f857eee5d251b4ae46d539ed5d1d13130cf1b0f8feaa96644dbb6"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/DatabaseIntegrity.swift",
+      "bytes": 6204,
+      "sha256": "392be01edeee05bd7cb9d1a39d2982c4c4ce1a0d7104f81241edcedeedd5b2eb"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/DeviceBrandCatalog.swift",
+      "bytes": 6468,
+      "sha256": "79472e2f5c9cfffc611fef4f14e1c420fca83ddc80cce6b392ae68c2e59c1e46"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/DeviceRegistryStore.swift",
+      "bytes": 20211,
+      "sha256": "e33fa6285beb1e4a62cf26f9f55245d30efa1a6d08c0922718b5301f98b4c49d"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/DismissedSleepSpans.swift",
+      "bytes": 4871,
+      "sha256": "366df85c508c4c7ff0835969d05d072d0aa3c6c21c7fc4bc16bf3d84e2f1521f"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/HypnogramCoverage.swift",
+      "bytes": 10161,
+      "sha256": "a45670898b03bb0a925135c1d63db36b9ae7c476ff08a703d66fedcbb14e8a73"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/JournalWorkoutAppleCache.swift",
+      "bytes": 14998,
+      "sha256": "96d8bf63ed802c7b4eded7ab8257f6ecc3b6c671cd4068b869c29a64a83b3b65"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/LabMarkerStore.swift",
+      "bytes": 10685,
+      "sha256": "0ebb47553168652834edfa4d0acae0ed1bf8e1fd739a4ae391b1a030c65f8d78"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/LiftLogStore.swift",
+      "bytes": 32869,
+      "sha256": "0b190a569b8f2a2c4884fcecfd4922d0f8013af9173de9555ee8b811cef19685"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/LiftMuscle.swift",
+      "bytes": 5696,
+      "sha256": "6e276b702e9eb367327873293d503602618fa0403b54494297e843d1fd4f6d7a"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/LiveSessionStore.swift",
+      "bytes": 5342,
+      "sha256": "5f73797380c7776b71404fc0a74256a2a71f5f0ad2f98d6fbe33c5bc52885bb5"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/MetricSeriesStore.swift",
+      "bytes": 5390,
+      "sha256": "46ce19a3cb85c046d4610f7014aaffea1a0bd891e17222e6bf414655bce44fe9"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/MetricsCache.swift",
+      "bytes": 43106,
+      "sha256": "f6aa819e044797f3070e4e9ec5ba52a6a8b769f52cf95d3404d82b5970c77136"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraActivityDumpLine.swift",
+      "bytes": 2686,
+      "sha256": "145193e2e640b25e52c8c281db0688a461ba9c3f47695bc1f657fb6768684eeb"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraMotionDumpLine.swift",
+      "bytes": 3085,
+      "sha256": "e08b537a4fc9004c5290f3e384f74e527af132af42d26517799808884a92df1d"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraRawDumpLine.swift",
+      "bytes": 2336,
+      "sha256": "ba83428eb245c9b3f3890ed530c7067342ba6dd2f9c65361366547cbeaa55571"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraRawStore.swift",
+      "bytes": 4857,
+      "sha256": "77af56145b9e3d343c9fb76f2f847b312b3c32d64c5ffcf7c2e9b29f1f44aa67"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraRealStepsDumpLine.swift",
+      "bytes": 2145,
+      "sha256": "0c81f7a52c0ee368885bd7467defcdd06fea28e5b3e98ceb59e39e6744f78674"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraRespScale.swift",
+      "bytes": 5999,
+      "sha256": "3a931af1b95f62d42fef41d8688e2f11167ddc7bfa6bb2ea07b690c3c5e63391"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraRingEpochScan.swift",
+      "bytes": 7545,
+      "sha256": "3e7725c5abd0f8ee52934913786815a8dfed41f4ea27298081daf459bafd1b7e"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraSerialIdentity.swift",
+      "bytes": 1495,
+      "sha256": "55e00b0d0bd6e6209f956f485ad7e665aa1cfd8c36e9ef1fd07c859f973de963"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraSidecarGenerations.swift",
+      "bytes": 7274,
+      "sha256": "b5071d4c6918c978093048a4296ef338f77e659f4ba615d26eb2ca22863164ec"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraSleepSessionMapping.swift",
+      "bytes": 4655,
+      "sha256": "b6c480a39403e0e4721f0c2430e43d567e6e0790ead5d889ba8f7f725174015f"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/OuraStreamMapping.swift",
+      "bytes": 24351,
+      "sha256": "e5859ace80af686e440e09614ede81bb16988bb397e284c12dad0112ed84ba01"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/PairedDevice.swift",
+      "bytes": 5270,
+      "sha256": "1fde88292ff7d3e0e5583d9458f5a2901f3b85340b5a695e8c35663e4a6ad43e"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/RawOutbox.swift",
+      "bytes": 11645,
+      "sha256": "31cdbdffbbb510df3184f74f7d460ccc18636bdedcd36b9b83db4158fc70e34d"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/Reads.swift",
+      "bytes": 67173,
+      "sha256": "e7395ff652bcca5c4ee611b094bb94cc0466b43f368da6a432b0e19037dc6189"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/ScoreInputProvenanceStore.swift",
+      "bytes": 5796,
+      "sha256": "02964cfc30d075e81cf84129c6a57e4ad97370e84e06bac16f0c173dcaf69371"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/SleepMerge.swift",
+      "bytes": 5058,
+      "sha256": "28a02d2f1d30ad7dd12cdd0e0fb9a2d5ad609109bebc9a42f6b52cdc2232e7a9"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/SleepSessionDedup.swift",
+      "bytes": 14572,
+      "sha256": "13e295bdd971e3c83d87cc623fc81a541af54bd5a0836027c5cb9595fb9f7218"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/SourceIdentity.swift",
+      "bytes": 3165,
+      "sha256": "75df34b8da523cf8b3f70d2b440a29641b823557866309b61e725b51fcdfec08"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/StandardHRMapping.swift",
+      "bytes": 3859,
+      "sha256": "fa33c935ea2a2c26996c73248fd7317c0a396c916e72d6a46a1de75b32554da8"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/StoreProbeCounts.swift",
+      "bytes": 6001,
+      "sha256": "2da78de2002a746439c61b6226c8c2bed255ac89eee310b6f974e45cf755f576"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/StreamStore.swift",
+      "bytes": 56411,
+      "sha256": "728ba3dbd6013436a9f972dfb5e0b4f60b9634a2293e774c14788389dc0cc663"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/TimestampHeal.swift",
+      "bytes": 6875,
+      "sha256": "dfe3035fa187cb0a33d4c8ddfa137fa65f1ba5094c973f3052a4461dfdacf3bc"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/V18Aux.swift",
+      "bytes": 5250,
+      "sha256": "ecd0a5c35ceb2fed2e4fad4a81c31cbeeb2bace70d34a6eab0f6b59367306957"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/Whoop5RRReadPolicy.swift",
+      "bytes": 8921,
+      "sha256": "ee659f6e5fd242aaa45cc63c744f76a63d430819e13a28c6134b4f3412f2e3d2"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/WhoopLiveCapabilities.swift",
+      "bytes": 2673,
+      "sha256": "82566c4091f3644e35a5f761272dbc28de38f9dc86d25c357be11bc4fb305950"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/WhoopSerialIdentity.swift",
+      "bytes": 4192,
+      "sha256": "c087dd9451901ab8530d32f57e8d8fd00800fff65ec58fd4de97fdc8224bb155"
+    },
+    {
+      "path": "Packages/WhoopStore/Sources/WhoopStore/WhoopStore.swift",
+      "bytes": 18068,
+      "sha256": "c5cd5ef3c1bef16b51b6892afe361bbbbf7bc98a91b96d218da9fbd9c488c7a1"
     },
     {
       "path": "README-CODEMAGIC.md",
@@ -888,18 +1828,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 17723,
-      "sha256": "aafd5d0f956907256a17dd740669bf6e9abb23acaedaa043e65faab60e2425db"
-    },
-    {
-      "path": "STATUS.md",
-      "bytes": 6803,
-      "sha256": "4f3432c153b11a4a5faba30dcf2666026a9ba35a231ea1336ea6028490bd50c2"
+      "bytes": 3475,
+      "sha256": "7e40dade6325fe319d6c57c9ec58e195f0524b368057b2a2e61cacf4b713302d"
     },
     {
       "path": "Scripts/audit-apk-features.py",
-      "bytes": 6726,
-      "sha256": "8ec2d1996f303c5db635c87fb23a62e3d66cdfe0042b0065f6acab2c56a1f4c1"
+      "bytes": 6343,
+      "sha256": "1cb4cf75feeea126b56225a731ea52aec489d5d9319cbbf32a2a22bc59aa3a73"
     },
     {
       "path": "Scripts/build-nutrition.mjs",
@@ -923,13 +1858,13 @@
     },
     {
       "path": "Scripts/generate-project.py",
-      "bytes": 10933,
-      "sha256": "38c5e39fdc38810e985f661f5363fee21d5593a8f64a5c08b593a62520b4b994"
+      "bytes": 11294,
+      "sha256": "b254757f063391f8d71312f4550d2bfa6a1cd42d6acb337f802e6e00b599dc39"
     },
     {
       "path": "Scripts/package-codemagic.py",
-      "bytes": 1978,
-      "sha256": "ac8de2b96a20122191b5f0361c049ca847eca542def5553f36e3bf0816829b57"
+      "bytes": 1999,
+      "sha256": "9c814749a3edceacac859df135716b39c93c7092c285b1a698a1624d0c37088b"
     },
     {
       "path": "Scripts/package-ipa-on-mac.sh",
@@ -938,8 +1873,8 @@
     },
     {
       "path": "Scripts/package-source.py",
-      "bytes": 2273,
-      "sha256": "ce278b79b953873e86d352b610ec10e0a84e0cc42f062658758c2c11be1d9607"
+      "bytes": 2128,
+      "sha256": "32b036c44bf074e6517f78f095fce50b8495e15b199243980a124902bdf1f053"
     },
     {
       "path": "Scripts/tests/test_validate_ipa.py",
@@ -962,79 +1897,19 @@
       "sha256": "68e2cb3ff4fa7a80af58cf06b096d02dfc2bbb449cfb9d8623630678d94e6838"
     },
     {
-      "path": "Server/.env.example",
-      "bytes": 1338,
-      "sha256": "d36f2dea1a5e055f7ee6e386bd55dd7fcd5737c7dfed95cba0d02f2f56ab5bd2"
-    },
-    {
-      "path": "Server/.gitignore",
-      "bytes": 18,
-      "sha256": "8770d3862f55451e8b8bcba3b2f0099efef7cfa644df79be9bfc169a9c98fde4"
-    },
-    {
-      "path": "Server/Dockerfile",
-      "bytes": 294,
-      "sha256": "291d4663698f0d56acf62dda6aa71ede098f14d102d9d6828303941109c8eb65"
-    },
-    {
-      "path": "Server/NUTRITION-SETUP.md",
-      "bytes": 3601,
-      "sha256": "e14fe1a9fc3d0072bd8ead13c8d42ecdaec3d3207f807d1fc521184d5d5191e4"
-    },
-    {
-      "path": "Server/bridge.mjs",
-      "bytes": 17752,
-      "sha256": "79960b2f6a094d7b54869a0f4660b5f7893a3097985e88d927c954a158976d51"
-    },
-    {
-      "path": "Server/config.mjs",
-      "bytes": 1444,
-      "sha256": "0534446e17173f73eabcce24ed9add701cc8ff6851a466690e327c033a19c197"
-    },
-    {
-      "path": "Server/nutrition-server.mjs",
-      "bytes": 5529,
-      "sha256": "ff1e19883abd373b60136f4c550ab9a4011cf257441e93888dae2174441c1028"
-    },
-    {
-      "path": "Server/package.json",
-      "bytes": 323,
-      "sha256": "3b09fbd4116f9654089d7afd4898eae9b11b826d5e2805e99806c08382d2009f"
-    },
-    {
-      "path": "Server/server.mjs",
-      "bytes": 1390,
-      "sha256": "43861742a59baa6a82f3770f72b5470c42e188b6e1f9b8b45a87143a355b0b4e"
-    },
-    {
-      "path": "Server/store.mjs",
-      "bytes": 4203,
-      "sha256": "56a079aa54ad73024b67c947dc875b735ad6d259a9eb462377e08e0927be3ece"
-    },
-    {
-      "path": "Server/test/bridge.test.mjs",
-      "bytes": 27909,
-      "sha256": "76473d786000d7ea12383f1271e0a5cee3a22578d7b4e9c93b77fe2c0a3923d8"
-    },
-    {
-      "path": "Server/test/nutrition-service.test.mjs",
-      "bytes": 3156,
-      "sha256": "aa0405f58cc6e198532ec97a4977324dd2a4179d5bd76548f8794106c18c6a31"
-    },
-    {
       "path": "Tests/WHOOPCoreTests/BackupTests.swift",
-      "bytes": 11687,
-      "sha256": "0fdeee36dc5a38a4ca4ed24bd475353bfd467a2115442c5d5edda52b433e908e"
+      "bytes": 11758,
+      "sha256": "fcc8186d621f714119f2d253c1f49b9906e77cc3cc84c0c61aa427dd6859911a"
     },
     {
       "path": "Tests/WHOOPCoreTests/CoreTests.swift",
-      "bytes": 28913,
-      "sha256": "80163277b7496d47f6ed73a752c1a19807ce5bf0b86719fb316fa1267ad93ff2"
+      "bytes": 29565,
+      "sha256": "3ec13d382b7c709b63a6191d0a212144d96c0c87863c007a6a094f6ee71e648b"
     },
     {
-      "path": "Tests/WHOOPCoreTests/DailyTrackerRecordingTests.swift",
-      "bytes": 7005,
-      "sha256": "fc0d675226aa91655e43199bc359045b37b9d2312e35a7cf79fce6c0e9892cea"
+      "path": "Tests/WHOOPCoreTests/ExampleData.swift",
+      "bytes": 1727,
+      "sha256": "3212443b5f9167e705e386898d346bbe26f71c1e4eb055d399b6b4de883dee31"
     },
     {
       "path": "Tests/WHOOPCoreTests/Fixtures/NutritionCalculation.json",
@@ -1042,19 +1917,14 @@
       "sha256": "75f7b393dcecb2d2b6ce03e2012d94eeac106c4dadcff63afd7c704e8f2e31ad"
     },
     {
-      "path": "Tests/WHOOPCoreTests/Fixtures/WhoopCapturedHistory.json",
-      "bytes": 3398,
-      "sha256": "964dcc5625e2bcffce1f6498af42f7c458a74913fff3987db29fc0a4c20468ed"
-    },
-    {
-      "path": "Tests/WHOOPCoreTests/Fixtures/WhoopHistoryFixtures.json",
-      "bytes": 5322,
-      "sha256": "c7662cde803af553689c8cc48613a853f834c0fd07f9c24047ade76e73ae9417"
+      "path": "Tests/WHOOPCoreTests/HeartRateZonesTests.swift",
+      "bytes": 1264,
+      "sha256": "348f7cda3dfbababdbefce2f7d6fe36c9e3abac843e2e233fc8485eee70194a9"
     },
     {
       "path": "Tests/WHOOPCoreTests/LiveLayoutCalendarTests.swift",
-      "bytes": 7772,
-      "sha256": "e4ecb36c10a9c9a7b79b1430550f0e5b78c5a5958c16a8dff7a1ddda02b4b090"
+      "bytes": 7771,
+      "sha256": "ec5c9d0ff1aa7a72ab7578e6a47eec520b75f6ada8544311a49cb0476b1d84c2"
     },
     {
       "path": "Tests/WHOOPCoreTests/LiveStrainTests.swift",
@@ -1063,23 +1933,18 @@
     },
     {
       "path": "Tests/WHOOPCoreTests/LocalizationTests.swift",
-      "bytes": 2793,
-      "sha256": "d224e3a43aae73c80833af4ebe82a629aeb1ff845060cf2eac7c8fd1b8457b68"
+      "bytes": 2308,
+      "sha256": "152d1430bfb37af18efff35dccef5cd6bf6b4f35621f7abb3de937f12b392314"
     },
     {
       "path": "Tests/WHOOPCoreTests/MeasurementExportTests.swift",
-      "bytes": 17269,
-      "sha256": "384e4aaf634a83cbacc0170c181f96dbcef6ac9beea47e73a16c2e9040061c9c"
+      "bytes": 17273,
+      "sha256": "4f615982810775fd1d45a3a6b9a03c771f3ee3c6f84e3f033b0fa1c5891d5b7d"
     },
     {
       "path": "Tests/WHOOPCoreTests/NutritionStorageTests.swift",
       "bytes": 3460,
       "sha256": "3c3b314bdf5ba782bb7ad40c5682fa9caf0b038a234b39ae14e4d5eb79001c9c"
-    },
-    {
-      "path": "Tests/WHOOPCoreTests/OvernightRestTests.swift",
-      "bytes": 5388,
-      "sha256": "fac972f955a763f206358a98c4c41269bb4c15e10b5650121c4c9cd2266b0ca3"
     },
     {
       "path": "Tests/WHOOPCoreTests/SetupProfileTests.swift",
@@ -1092,19 +1957,9 @@
       "sha256": "246740551744a18b475175c5436556c5855642b33b7cae23c1bf1e7254954b02"
     },
     {
-      "path": "Tests/WHOOPCoreTests/TrackerActivityDetectionTests.swift",
-      "bytes": 4180,
-      "sha256": "96d5859c3305bba66bb2decadbf3e1851c5e4da3a02aad31e428d813a019865b"
-    },
-    {
-      "path": "Tests/WHOOPCoreTests/TrackerAnalysisTests.swift",
-      "bytes": 3994,
-      "sha256": "ec865d81b621acc83eba6d06e11c83e4f23f90f0155afd23eea0d2435ab6953f"
-    },
-    {
       "path": "Tests/WHOOPCoreTests/TrackerChartDataTests.swift",
-      "bytes": 1876,
-      "sha256": "04c82300e8cc23e93a367300baf57a084708d1c0472542d76cad0792f3b95947"
+      "bytes": 1538,
+      "sha256": "914ea6932c139d7050fcc72a0014678ee50dca5c8b70a628d211fa15b8e57621"
     },
     {
       "path": "Tests/WHOOPCoreTests/TrackerConnectionEvidenceTests.swift",
@@ -1112,44 +1967,99 @@
       "sha256": "09ae7ce1240d8ad86bbf9132700ec6d6b0ee6c6985bbf37a5758bed73359a97f"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopAccountTests.swift",
-      "bytes": 12614,
-      "sha256": "54af6105d573466e0d758bf6d452e089eb2ef203c37e8b77a9f115c4f1967c6b"
+      "path": "Tests/WHOOPCoreTests/TrackerDayRecordTests.swift",
+      "bytes": 4433,
+      "sha256": "35cd414039ac4448a7b5431a5dbc83ec34d3a130784af9a596d11397e258b60c"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopCommandTests.swift",
-      "bytes": 3744,
-      "sha256": "995ac43a8eb82b046a3ab7d0ea5e27e255611e98d7f140e0af97f77cb504c2dd"
+      "path": "Tests/WHOOPTrackerTests/ConnectionTests.swift",
+      "bytes": 14544,
+      "sha256": "67979eb597cc4b557b6f382d01d5124a34c7ae29094580a1a3176346848c2425"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopDeviceTimeTests.swift",
-      "bytes": 2905,
-      "sha256": "a3ea200d5e1a71d5132d8f93b64d3374eeb347ac6fe1baf2bafd904882cfdcd8"
+      "path": "Tests/WHOOPTrackerTests/ScoringTests.swift",
+      "bytes": 9153,
+      "sha256": "1b540d7d5f583b2b47c0ff4e3b025c5cdaa776102d0ff35d7e6e8aa0c75d91d5"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopFrameTests.swift",
-      "bytes": 12442,
-      "sha256": "30b691bd2845d9c9e1a89aa3ea4beaeb935fa61aa642c101bb78549b7546f809"
+      "path": "Tests/WHOOPTrackerTests/SimulatedStrap.swift",
+      "bytes": 11460,
+      "sha256": "c718f4e77f498fcf00a20da33a502190ef4b281a48a5d67dcb3e31cb22d32b1a"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopHistoryTests.swift",
-      "bytes": 4394,
-      "sha256": "3efd74b31fee57163d23c738bfd0021c859ac295efba88442c73331aa0617c69"
+      "path": "Tracker/HistoryReceiver.swift",
+      "bytes": 6093,
+      "sha256": "87d194002a40877f75b0d335b799898fd4b5441ce6c511b56105079b7aa9eb82"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopHistoryTransferTests.swift",
-      "bytes": 10185,
-      "sha256": "399d4900509f3c80dcc69381ada282c1dd7d8817bc9809cc2b10f4875a78352f"
+      "path": "Tracker/LiveCollector.swift",
+      "bytes": 3457,
+      "sha256": "0ff07b7c2f14941a87e0bdccf6303acf0206cbf511f8ee574c3f2924a7eb4c08"
     },
     {
-      "path": "Tests/WHOOPCoreTests/WhoopLiveSessionTests.swift",
-      "bytes": 4507,
-      "sha256": "c3061c6d8fb7844f8505df0baca4f5ddd3253a569be94cb9567db5a264a62511"
+      "path": "Tracker/RejectedRecordArchive.swift",
+      "bytes": 2227,
+      "sha256": "1dbd3011252c15aafe80183874a887fbd261fc86b9103ca95ee1bd1ecdbce124"
+    },
+    {
+      "path": "Tracker/StandardHeartRate.swift",
+      "bytes": 2116,
+      "sha256": "deb64bf2b8fc8014e5a56686fa1818df9f2cd45ae68dba0c53a253072c70c63b"
+    },
+    {
+      "path": "Tracker/StrapCommand.swift",
+      "bytes": 2154,
+      "sha256": "f3603a5464d1a6a36a4e89e3e05d54fa1f49bd521a17fc38ec3c5c849ffb6bcc"
+    },
+    {
+      "path": "Tracker/StrapLog.swift",
+      "bytes": 1576,
+      "sha256": "59c220aa298ad14999f1c649c9d3fb0886a04e500caa69a584808aa0bd74a004"
+    },
+    {
+      "path": "Tracker/StrapSession.swift",
+      "bytes": 28448,
+      "sha256": "841c422e9fc0e11d9084befde31ff79ffb05d39c1f87126caeb0188dd0c0c7ec"
+    },
+    {
+      "path": "Tracker/StrapState.swift",
+      "bytes": 2848,
+      "sha256": "753eee6a73b398f21ff7cbb56eefae9408f307a8487305251985e6074949bbae"
+    },
+    {
+      "path": "Tracker/StrapTransport.swift",
+      "bytes": 4238,
+      "sha256": "7ce62a475a1261b8a194943f89ba2c0fca20ffd7572fa8bcb75a59d052049c93"
+    },
+    {
+      "path": "Tracker/SyncRules.swift",
+      "bytes": 3982,
+      "sha256": "1f81024925d1544beb6822c2b76830bbe39fe58856069bb78cec9888db010ce4"
+    },
+    {
+      "path": "Tracker/TrackerDatabase.swift",
+      "bytes": 1968,
+      "sha256": "140c75f9686f1fae8af1e515e1426ce27a9246cd79392e2782394f4ead24742d"
+    },
+    {
+      "path": "Tracker/TrackerDay.swift",
+      "bytes": 2869,
+      "sha256": "71770433047e6adcaae85ae1f76ac73cd32adb0f7e99471b2d0abe903fbe7c5a"
+    },
+    {
+      "path": "Tracker/TrackerEngine.swift",
+      "bytes": 6614,
+      "sha256": "1d9116477ed9e76828732121b2ab33331eb97a2e2a4540eb7ca7b3f725be4c43"
+    },
+    {
+      "path": "Tracker/TrackerScoring.swift",
+      "bytes": 14125,
+      "sha256": "765d73fed2a7c11182b2b2aa9f4a4824c713e8386d4fb700f3dc057cad90e729"
     },
     {
       "path": "UITests/SetupFlowTests.swift",
       "bytes": 16816,
-      "sha256": "eaf466597a1b0c641e44ead01f3c022d0e197eb953e7d6bb5c376753af7dc566"
+      "sha256": "99a81d7a22986fa9b3803335b6eb1dd3a1b77452ccd9f7d2421c63bedaca6f86"
     },
     {
       "path": "VALIDATION.json",
@@ -1473,13 +2383,13 @@
     },
     {
       "path": "WHOOP.xcodeproj/project.pbxproj",
-      "bytes": 28469,
-      "sha256": "0d091e30ab1969a6285fe9399881f322a23463c17df2fd1c03c10d0725157647"
+      "bytes": 23546,
+      "sha256": "c973c1893e746fa076cd69aaa8c273b05a7c37779f5c2f78339c89833fbe8f9b"
     },
     {
       "path": "WHOOP.xcodeproj/xcshareddata/xcschemes/WHOOP.xcscheme",
-      "bytes": 2803,
-      "sha256": "1cd9e3cab9fb93a7e170aae9ef293f9c2f0dad73497ab577edeabe35322fc455"
+      "bytes": 2085,
+      "sha256": "c0ffabfac234e24874d7d29fe6d2766864c0398b7f765068bc4aafcd122317cc"
     },
     {
       "path": "codemagic.yaml",
@@ -1488,8 +2398,8 @@
     },
     {
       "path": "design/apk/COVERAGE.md",
-      "bytes": 9554,
-      "sha256": "55b0e477782ff21b15481e01da571e19f45ab21c09f0f53249affc14c1d6338d"
+      "bytes": 9435,
+      "sha256": "d45ac18af87d01a761eedcfc204bc4cb8980b26a2afa5002fcf15427e8ec3075"
     },
     {
       "path": "design/apk/evidence/activity_selfie.xml",
@@ -1538,8 +2448,8 @@
     },
     {
       "path": "design/apk/feature-inventory.json",
-      "bytes": 66938,
-      "sha256": "3e6d0e0f01a160c18ed661f193deff586e344ee11bec7cd9e5c4a08ddf37df4d"
+      "bytes": 66035,
+      "sha256": "6c2826d010771ecdf2046d993e92da7415b89005824250deff396b0ec246decf"
     },
     {
       "path": "design/apk/navigation-declarations.json",
@@ -1723,8 +2633,8 @@
     },
     {
       "path": "design/home/native-review-05/REVIEW.md",
-      "bytes": 2480,
-      "sha256": "0471e61ccb6d14d2dc3db77c45c23c0d050fed2148d8f0cf8565e8d6b1363fdf"
+      "bytes": 2442,
+      "sha256": "73774e1c3c75fe8f92d77426df2e29b9334e607e8ca7f5203e31e8298043ffdb"
     },
     {
       "path": "design/home/native-review-05/before-after.jpg",
@@ -2108,13 +3018,13 @@
     },
     {
       "path": "design/reviews/2026-11-16-reference-audit.md",
-      "bytes": 7798,
-      "sha256": "49917eec24628adfdd8ecddadf838789e660c8e81f0fe91c737c4318fa390c45"
+      "bytes": 7757,
+      "sha256": "124b3570b1fc6b0ac73b404931d47671e13ec0ad133de665cb3487c2a1c55a7c"
     },
     {
       "path": "design/tokens/README.md",
-      "bytes": 2427,
-      "sha256": "576183b82cb246882abcafc03f8335bf049ae008d8e8eb9e6b4ebb8d26688f34"
+      "bytes": 2396,
+      "sha256": "8fd6e4432f8491643be80f03aa3d0ab1c30b63927635f844f0c1cfc40060db39"
     },
     {
       "path": "design/tokens/extended-features.json",
@@ -2142,39 +3052,19 @@
       "sha256": "7d1ba1480ce96874cca6b1b15e117818b53026cfbe6009663c290e3e9e4a97c2"
     },
     {
-      "path": "lib/nutrition/prompts.ts",
-      "bytes": 1456,
-      "sha256": "f2a29052beb32ed4a980a1786118e74e0efd761e769e199027208b3922440f45"
-    },
-    {
-      "path": "lib/nutrition/routes.ts",
-      "bytes": 10710,
-      "sha256": "244f1afb348ed06694519b5f88de0cc6c204aedf0d72c799d84da36b5022becd"
-    },
-    {
       "path": "lib/nutrition/tests/calc.test.mjs",
       "bytes": 5589,
       "sha256": "36695171bbd5ff0198b2be27273d996a3ad7a92b3bcda493616c34b84778f74b"
     },
     {
-      "path": "lib/nutrition/tests/routes.test.mjs",
-      "bytes": 6084,
-      "sha256": "f6d7e8fc6cca1f12ebba25d7ef2e1a44280d0cfb18f425209a2ad7e9b230fcff"
-    },
-    {
       "path": "package-lock.json",
-      "bytes": 1880,
-      "sha256": "a4c45bcbc04d6c46c48a4cfb756ad645dbf1269b41805e55e3f0f6483e036fa3"
+      "bytes": 1471,
+      "sha256": "cfc8fe78dfbb8c48bc4073cfb3fd4bd94863f4560c25b9043e167d38bf6c000a"
     },
     {
       "path": "package.json",
-      "bytes": 416,
-      "sha256": "927e8f33e63a11a6b748cffc6eb936bb426ba1b4ce16219a924c7c1c4a71fee8"
-    },
-    {
-      "path": "render.yaml",
-      "bytes": 490,
-      "sha256": "4bb22d26edc5bb41d963549853f5e52e855ce2cf4760522c4f4c601351e6fbd2"
+      "bytes": 349,
+      "sha256": "1362618690cf401f857850377a1e152b55dc0fc7ecf50e70757e0585c7e88525"
     },
     {
       "path": "tsconfig.json",

@@ -2,7 +2,7 @@
 
 Apple Health import is read-only and runs on demand on a supported iPhone. Opening the sheet never requests permission or starts a query. The **Import from Apple Health** button requests read access to steps, active energy, resting heart rate, respiratory rate, heart rate, and sleep analysis. No HealthKit write types are requested, and the adapter contains no HealthKit save or delete operation.
 
-The user chooses 14 or 30 UTC dates, including today so far. Queries never request dates beyond the time the import started. Apple Health can return no records for an empty range or denied read access; its authorization completion callback does not disclose read permission. The app describes both possibilities and offers a retry, without claiming every permission was granted.
+The user chooses 14 or 30 days in the iPhone's own time zone, including today so far. Queries never request dates beyond the time the import started. Apple Health can return no records for an empty range or denied read access; its authorization completion callback does not disclose read permission. The app describes both possibilities and offers a retry, without claiming every permission was granted.
 
 ## Measurement mapping
 
@@ -13,15 +13,15 @@ The user chooses 14 or 30 UTC dates, including today so far. Queries never reque
 | Resting heart rate | HealthKit discrete average in beats/min |
 | Respiratory rate | HealthKit discrete average in breaths/min |
 | Heart rate | Timestamped beats/min samples |
-| Sleep analysis | Union of asleep intervals, clipped to each UTC date, rounded down to whole minutes after union |
+| Sleep analysis | Union of asleep intervals, rounded down to whole minutes after union |
 
-Statistics queries use individual UTC day bounds and strict sample-start matching. Samples that span a day boundary are assigned by their start time for quantity statistics. This is not a local-time Health app daily rollup. Today is incomplete. Days with no readable measurements are omitted; a recorded zero for steps or energy still counts as a readable measurement. Existing snapshot integer fields cannot express absent steps or sleep separately from zero; new days use zero for missing integer fields. The app does not treat those fields as proof that a person took no steps or did not sleep.
+Statistics queries use individual local day bounds and strict sample-start matching. Samples that span a day boundary are assigned by their start time for quantity statistics. Today is incomplete. Days with no readable measurements are omitted; a recorded zero for steps or energy still counts as a readable measurement. Existing snapshot integer fields cannot express absent steps or sleep separately from zero; new days use zero for missing integer fields. The app does not treat those fields as proof that a person took no steps or did not sleep.
 
-Sleep includes asleep-unspecified, core, deep, and REM values. Awake and in-bed records do not contribute. Duplicated or overlapping asleep intervals are counted once, even if multiple sources recorded them. Gaps remain gaps. A sleep period crossing midnight is split between two UTC dates; this does not reconstruct WHOOP nights or WHOOP sleep need.
+Sleep includes asleep-unspecified, core, deep, and REM values. Awake and in-bed records do not contribute. Duplicated or overlapping asleep intervals are counted once, even if multiple sources recorded them. Gaps remain gaps. A night belongs to the day you woke up. Heart rate is averaged over five minutes before it is saved. Nights and scores from the strap come first.
 
 Apple Health HRV is **SDNN**; WHOOP HRV is **RMSSD**. The archive's generic `hrv` field has no method metadata, so this adapter deliberately does not request or populate HRV. The import sheet explains the difference. It does not substitute SDNN for RMSSD.
 
-New imported snapshots use `source: .imported`, with `recovery`, `sleepPerformance`, `strain`, and `hrv` absent, and `sleepNeededMinutes: 0`. HealthKit measurements do not provide WHOOP Recovery, Sleep Performance, Strain, or sleep need. No WHOOP score is derived or invented. The store merges available measurements into existing imported days without erasing supplied scores or unrelated measurements, and removes demonstration days when real measurements are first saved.
+New imported snapshots use `source: .imported`, with `recovery`, `sleepPerformance`, `strain`, and `hrv` absent, and `sleepNeededMinutes: 0`. HealthKit measurements do not provide WHOOP Recovery, Sleep Performance, Strain, or sleep need. No WHOOP score is derived or invented. The store merges available measurements into existing imported days without erasing supplied scores or unrelated measurements.
 
 ## Bounded queries, errors, and saving
 
