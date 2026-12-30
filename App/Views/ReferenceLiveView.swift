@@ -104,7 +104,8 @@ struct ReferenceLiveView: View {
             if let photoImage {
                 Image(uiImage: photoImage).resizable().scaledToFill().frame(width: width, height: height)
                     .scaleEffect(layout.boundedPhotoScale).offset(x: layout.photoOffsetX * width, y: layout.photoOffsetY * height)
-                    .gesture(photoGesture(width: width, height: height), including: editing && editingPhoto ? .all : .none)
+                    // A photo that takes touches keeps them from the buttons drawn over it.
+                    .allowsHitTesting(false)
             } else if camera.ready {
                 ReferenceCameraPreview(session: camera.engine.session).frame(width: width, height: height)
             } else {
@@ -115,6 +116,7 @@ struct ReferenceLiveView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(overlayReadout(overlay))
                 .accessibilityIdentifier("liveMetrics")
+            if editing && editingPhoto { Color.clear.contentShape(Rectangle()).gesture(photoGesture(width: width, height: height)) }
             if editing && !editingPhoto { adjustmentTargets(width: width, height: height) }
             VStack {
                 HStack {
@@ -155,7 +157,7 @@ struct ReferenceLiveView: View {
             }.foregroundStyle(.white)
             if busy { ProgressView(L10n.text("Preparing media…")).padding(20).background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: 12)).tint(.white) }
         }.environment(\.layoutDirection, .leftToRight)
-            .frame(width: width, height: height).clipShape(RoundedRectangle(cornerRadius: 8))
+            .frame(width: width, height: height).clipShape(RoundedRectangle(cornerRadius: 8)).contentShape(Rectangle())
             .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { drag in
                 guard !editing, abs(drag.translation.width) > abs(drag.translation.height) * 1.5, let index = CameraOverlayMode.allCases.firstIndex(of: mode) else { return }
                 let next = min(CameraOverlayMode.allCases.count - 1, max(0, index + (drag.translation.width < 0 ? 1 : -1)))
@@ -183,7 +185,7 @@ struct ReferenceLiveView: View {
                 Rectangle().frame(height: 4)
                 Rectangle().frame(height: 11)
                 Rectangle().frame(height: 4)
-            }.foregroundStyle(.white).frame(width: 12).frame(maxWidth: .infinity, minHeight: 48) }
+            }.foregroundStyle(.white).frame(width: 12).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }
                 .accessibilityLabel(L10n.text("Overlay and capture settings")).accessibilityIdentifier("liveControls").disabled(camera.recording || camera.starting || busy)
             Button(action: shutter) {
                 ZStack {
@@ -191,12 +193,12 @@ struct ReferenceLiveView: View {
                     Circle().fill(.white).frame(width: 56, height: 56)
                     if camera.recording { RoundedRectangle(cornerRadius: 4).fill(.red).frame(width: 22, height: 22) }
                     else { WhoopMonogram().fill(mode == .live ? .red : Color(white: 0.23)).environment(\.layoutDirection, .leftToRight).frame(width: 25, height: 22) }
-                }.frame(width: width / (mode == .live ? 3 : 5), height: 76)
+                }.frame(width: width / (mode == .live ? 3 : 5), height: 76).contentShape(Rectangle())
             }.accessibilityLabel(L10n.text(camera.recording ? "Stop video" : mode == .live && photoData == nil ? "Record video" : "Capture photo with stats"))
                 .disabled(editing || busy || camera.starting || (photoData == nil && !camera.ready))
             if mode != .live { lightControl }
             Button { torch = false; camera.engine.flip() } label: {
-                Image(systemName: "camera.rotate").font(.system(size: 29, weight: .light)).frame(maxWidth: .infinity, minHeight: 48)
+                Image(systemName: "camera.rotate").font(.system(size: 29, weight: .light)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
             }.accessibilityLabel(L10n.text("Switch front and back cameras")).disabled(camera.recording || camera.starting || busy || photoData != nil)
         }.buttonStyle(PulsePressStyle())
     }
@@ -204,11 +206,11 @@ struct ReferenceLiveView: View {
     private var photoControl: some View {
         PhotosPicker(selection: $photo, matching: .images) {
             Group {
-                if let photoImage { Image(uiImage: photoImage).resizable().scaledToFill() }
+                if let photoImage { Image(uiImage: photoImage).resizable().scaledToFill().allowsHitTesting(false) }
                 else { Image(systemName: "photo").font(.system(size: 24, weight: .light)) }
             }.frame(width: 38, height: 38).clipped().background(.black.opacity(0.2))
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.5), lineWidth: 3))
-                .clipShape(RoundedRectangle(cornerRadius: 4)).frame(maxWidth: .infinity, minHeight: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 4)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
         }.accessibilityLabel(L10n.text("Choose a saved photo")).disabled(camera.recording || busy)
     }
 
@@ -224,7 +226,7 @@ struct ReferenceLiveView: View {
     private var lightControl: some View {
         Button(action: toggleLight) {
             Image(systemName: torch ? "bolt.fill" : "bolt.slash.fill")
-                .font(.system(size: 23)).frame(maxWidth: .infinity, minHeight: 48)
+                .font(.system(size: 23)).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
         }
         .accessibilityLabel(L10n.text(torch ? "Turn camera light off" : "Turn camera light on"))
         .disabled(photoData != nil || busy || !camera.ready)

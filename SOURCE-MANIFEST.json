@@ -318,8 +318,8 @@
     },
     {
       "path": "App/Views/ReferenceLiveView.swift",
-      "bytes": 38850,
-      "sha256": "a78d18f64bc9f8d2d760087ae9d74926b0a5480b8a4f6507aa9bcce5c77c2ffa"
+      "bytes": 39177,
+      "sha256": "40aba3bb8c2c724144b953f0903cecb091806da35b70349c3b90a5db4a6742ac"
     },
     {
       "path": "App/Views/RootView.swift",
@@ -2058,8 +2058,8 @@
     },
     {
       "path": "UITests/SetupFlowTests.swift",
-      "bytes": 18113,
-      "sha256": "ce0c309843e7422e6b40c8fc52e9812aa7b967d5293fbca8ede5a8fba5755d25"
+      "bytes": 19217,
+      "sha256": "c67f94f1e049399aa338d69fa9c3679e8b27101c07bc6875a4627f8c33aac0de"
     },
     {
       "path": "VALIDATION.json",

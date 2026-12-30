@@ -281,7 +281,27 @@ final class ReferenceFeatureTests: XCTestCase {
         slider.adjust(toNormalizedSliderPosition: 0.16)
         XCTAssertNotEqual(slider.value as? String, previous)
         app.navigationBars["Live Controls"].buttons["Done"].tap()
+        XCTAssertTrue(slider.waitForNonExistence(timeout: 5))
         capture("14-live-resized-recovery-photo", app)
+
+        // Every button over the photo has to answer: capture, settings, saving an adjustment and closing.
+        shutter.tap()
+        XCTAssertTrue(app.staticTexts["Media ready"].waitForExistence(timeout: 20))
+        capture("25-photo-ready-to-share", app)
+        app.navigationBars["Live Controls"].buttons["Done"].tap()
+        XCTAssertTrue(slider.waitForNonExistence(timeout: 5))
+        app.buttons["liveControls"].tap()
+        let adjustPhoto = app.buttons["ADJUST PHOTO"]
+        XCTAssertTrue(adjustPhoto.waitForExistence(timeout: 8))
+        for _ in 0..<4 where !adjustPhoto.isHittable { app.swipeUp() }
+        adjustPhoto.tap()
+        let saveChanges = app.buttons["liveSaveChanges"]
+        XCTAssertTrue(saveChanges.waitForExistence(timeout: 8))
+        XCTAssertTrue(slider.waitForNonExistence(timeout: 5))
+        saveChanges.tap()
+        XCTAssertTrue(saveChanges.waitForNonExistence(timeout: 5))
+        app.buttons["closeLive"].tap()
+        XCTAssertTrue(app.buttons["closeLive"].waitForNonExistence(timeout: 8))
     }
 
     /// The picker belongs to the system and describes its thumbnails differently on every iOS release,
