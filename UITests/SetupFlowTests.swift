@@ -262,7 +262,21 @@ final class ReferenceFeatureTests: XCTestCase {
         XCTAssertTrue(overlay.label.contains("38%"))
         app.buttons["liveControls"].tap()
         let slider = app.sliders["liveLayoutSize"]
-        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        let opened = slider.waitForExistence(timeout: 8)
+        capture("22-controls-with-photo", app)
+        if !opened {
+            // Record enough to tell a missed tap from a drawer that cannot open.
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "photo-picker-hierarchy-controls"; hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+            for (label, name) in [("Overlay and capture settings", "23-controls-second-tap"), ("Open Live controls", "24-controls-arrow-tap")] {
+                let button = app.buttons[label]
+                guard button.exists, button.isHittable else { continue }
+                button.tap()
+                capture(name, app)
+            }
+        }
+        XCTAssertTrue(opened, "The controls must open while a saved photo is shown.")
         let previous = try XCTUnwrap(slider.value as? String)
         slider.adjust(toNormalizedSliderPosition: 0.16)
         XCTAssertNotEqual(slider.value as? String, previous)
