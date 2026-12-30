@@ -53,8 +53,8 @@
     },
     {
       "path": ".github/workflows/ios-layout.yml",
-      "bytes": 15008,
-      "sha256": "4c39df29b756deb58c7f007450a5d285c670840226ecdf338cf3eed0ebbccb1b"
+      "bytes": 15002,
+      "sha256": "ae9ffae9fa043506c2b1b81c786e1c982b2230d38ea50a2388f6e0ffd10c1454"
     },
     {
       "path": ".gitignore",
@@ -268,8 +268,8 @@
     },
     {
       "path": "App/Views/DashboardViews.swift",
-      "bytes": 41197,
-      "sha256": "2c5407a3d9158f90a02155137167b5c05052fe28d83a0ce8f4071a129ceaa751"
+      "bytes": 41208,
+      "sha256": "2cf5e9e8d9d8b0d15b175d355f33a513a2d430ae9679eaa0c7ac7a7a086c388a"
     },
     {
       "path": "App/Views/DetailViews.swift",
@@ -313,13 +313,13 @@
     },
     {
       "path": "App/Views/ReferenceComponents.swift",
-      "bytes": 17057,
-      "sha256": "f8658e2f859b8e390221cdb836c30d8e2c8c370229cc6f46e18f42b6875b38fc"
+      "bytes": 17068,
+      "sha256": "ce9b93ddee0d5bb5cd51e36d443d25b1d8f8b576f06bfb971a3710773e764c49"
     },
     {
       "path": "App/Views/ReferenceLiveView.swift",
-      "bytes": 38817,
-      "sha256": "8859b26dc06868e3d2c32d4fa39fd0fe1029b70eb464cfdf8d05267e2da2edb1"
+      "bytes": 38850,
+      "sha256": "a78d18f64bc9f8d2d760087ae9d74926b0a5480b8a4f6507aa9bcce5c77c2ffa"
     },
     {
       "path": "App/Views/RootView.swift",
@@ -443,8 +443,8 @@
     },
     {
       "path": "Core/Resources/arabic.json",
-      "bytes": 82972,
-      "sha256": "f78a06df2f98e2ad7a76c2f98acda1157df0a314e7a831ec59188a589501a6f2"
+      "bytes": 83108,
+      "sha256": "958ffd3eab708e7caae6ecb33df75a060ad1075d38b9ff97b7d72fe576c0652e"
     },
     {
       "path": "Core/Resources/strain-lookup.json",

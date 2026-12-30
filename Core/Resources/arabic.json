@@ -957,5 +957,8 @@
   "Collecting heart rate. Strain appears after about half a minute.": "جارٍ جمع قراءات النبض. يظهر الجهد بعد نحو نصف دقيقة.",
   "Heart-rate samples must be valid and belong to their archive entry's day.": "يجب أن تكون قراءات النبض صالحة وتابعة لليوم نفسه في الملف.",
   "Example data": "بيانات تجريبية",
-  "Imported data": "بيانات مستوردة"
+  "Imported data": "بيانات مستوردة",
+  "Syncing…": "جارٍ المزامنة…",
+  "Stop video": "إيقاف الفيديو",
+  "Record video": "تسجيل فيديو"
 }

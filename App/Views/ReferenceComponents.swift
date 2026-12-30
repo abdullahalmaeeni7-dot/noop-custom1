@@ -36,7 +36,7 @@ struct ReferenceMetricRow: View {
             if let difference, difference.isFinite, difference != 0 {
                 Image(systemName: difference > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
                     .font(.system(size: 6)).foregroundStyle(WColor.muted)
-                    .accessibilityLabel(difference > 0 ? "Increased from previous day" : "Decreased from previous day")
+                    .accessibilityLabel(L10n.text(difference > 0 ? "Increased from previous day" : "Decreased from previous day"))
             }
         }.padding(.vertical, compact ? 1 : 13)
             .accessibilityElement(children: .combine)

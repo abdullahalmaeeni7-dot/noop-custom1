@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   native-layout-review:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 90
     continue-on-error: true
     permissions:

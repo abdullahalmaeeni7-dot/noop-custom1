@@ -79,7 +79,7 @@ struct HomeView: View {
                     Image(systemName: quickMenu ? "xmark" : "plus").font(.system(size: 22, weight: .regular)).foregroundStyle(.black)
                         .frame(width: 34, height: 34).background(.white, in: RoundedRectangle(cornerRadius: 11))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
-                }.accessibilityLabel(quickMenu ? "Close day actions" : "Add to your day")
+                }.accessibilityLabel(L10n.text(quickMenu ? "Close day actions" : "Add to your day"))
             }.overlay(alignment: .bottomTrailing) {
                 if quickMenu {
                     PulseQuickMenu(strengthTitle: "RECORD WORKOUT") { panel in

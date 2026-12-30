@@ -122,7 +122,7 @@ struct ReferenceLiveView: View {
                         if editing { persistLayout(); editing = false }
                         else if camera.recording { camera.stop(); drawer = true } else { dismiss() }
                     } label: { Image(systemName: "xmark").font(.system(size: 21, weight: .semibold)).frame(width: 44, height: 44) }
-                        .accessibilityLabel(camera.recording ? "Stop video and review" : "Close Live").accessibilityIdentifier("closeLive")
+                        .accessibilityLabel(L10n.text(camera.recording ? "Stop video and review" : "Close Live")).accessibilityIdentifier("closeLive")
                     if photoData == nil, !camera.ready {
                         Button { showCameraOptions = true } label: {
                             Image(systemName: "camera.badge.ellipsis")
@@ -192,7 +192,7 @@ struct ReferenceLiveView: View {
                     if camera.recording { RoundedRectangle(cornerRadius: 4).fill(.red).frame(width: 22, height: 22) }
                     else { WhoopMonogram().fill(mode == .live ? .red : Color(white: 0.23)).environment(\.layoutDirection, .leftToRight).frame(width: 25, height: 22) }
                 }.frame(width: width / (mode == .live ? 3 : 5), height: 76)
-            }.accessibilityLabel(camera.recording ? "Stop video" : mode == .live && photoData == nil ? "Record video" : "Capture photo with stats")
+            }.accessibilityLabel(L10n.text(camera.recording ? "Stop video" : mode == .live && photoData == nil ? "Record video" : "Capture photo with stats"))
                 .disabled(editing || busy || camera.starting || (photoData == nil && !camera.ready))
             if mode != .live { lightControl }
             Button { torch = false; camera.engine.flip() } label: {
@@ -226,7 +226,7 @@ struct ReferenceLiveView: View {
             Image(systemName: torch ? "bolt.fill" : "bolt.slash.fill")
                 .font(.system(size: 23)).frame(maxWidth: .infinity, minHeight: 48)
         }
-        .accessibilityLabel(torch ? "Turn camera light off" : "Turn camera light on")
+        .accessibilityLabel(L10n.text(torch ? "Turn camera light off" : "Turn camera light on"))
         .disabled(photoData != nil || busy || !camera.ready)
     }
 
