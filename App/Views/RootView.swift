@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import WHOOPCore
 
 private enum AppSheet: String, Identifiable {
-    case journal, activity, device, data, about, reference, workout, activities, stress, live, tier, measurementExport, review
+    case journal, activity, device, data, about, workout, activities, measurementExport, review, appleHealth
     var id: String { rawValue }
 }
 
@@ -69,17 +69,21 @@ struct RootView: View {
         .alert(L10n.text("Import complete"), isPresented: Binding(get: { importReport != nil }, set: { if !$0 { importReport = nil } })) {
             Button(L10n.text("OK")) { importReport = nil }
         } message: { Text(L10n.text(importReport ?? "")) }
-        .confirmationDialog(L10n.text("Delete all day data, profile preferences, journal entries, activities and nutrition records from this iPhone?"), isPresented: $confirmClear, titleVisibility: .visible) {
+        .confirmationDialog(L10n.text("Delete all day data, tracker readings, profile preferences, journal entries, activities and nutrition records from this iPhone?"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(L10n.text("Delete local data"), role: .destructive) {
                 if recorder.isRecording { message = "Finish or discard your recording before deleting local data." }
-                else { do { try store.clearData() } catch { message = error.localizedDescription } }
+                else {
+                    Task { @MainActor in
+                        do { try await device.deleteStoredReadings(); try store.clearData() } catch { message = error.localizedDescription }
+                    }
+                }
             }
         }
         .confirmationDialog(L10n.text("Replace local data with this complete backup?"), isPresented: Binding(get: { pendingBackup != nil }, set: { if !$0 { pendingBackup = nil } }), titleVisibility: .visible) {
             Button(L10n.text("Restore backup"), role: .destructive) {
                 if recorder.isRecording { message = "Finish or discard your recording before restoring a backup." }
                 else if let pendingBackup {
-                    do { try store.restoreBackup(pendingBackup) } catch { message = error.localizedDescription }
+                    do { try store.restoreBackup(pendingBackup); device.refreshScores(force: true) } catch { message = error.localizedDescription }
                 }
                 pendingBackup = nil
             }
@@ -126,14 +130,11 @@ struct RootView: View {
                 case .device: PulseTrackerView()
                 case .data: DataHelpView()
                 case .about: AboutView()
-                case .reference: ReferenceStrainView()
                 case .workout: WorkoutView()
                 case .activities: ActivityLibraryView()
-                case .stress: StressMonitorView()
-                case .live: LiveView()
-                case .tier: ExperienceTierView()
                 case .measurementExport: MeasurementExportView()
                 case .review: DayReviewView()
+                case .appleHealth: HealthImportView()
                 }
             }.preferredColorScheme(.dark).presentationDragIndicator(.visible)
         }
@@ -144,7 +145,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showingProfile) { WHOOPProfileView(fallbackName: "Your Profile", fallbackInitials: "YOU") }
         .fullScreenCover(isPresented: $showingHealthMonitor) { HealthMonitorView() }
-        .fullScreenCover(isPresented: $showingLive) { ReferenceLiveView(reference: nil) }
+        .fullScreenCover(isPresented: $showingLive) { ReferenceLiveView() }
         .confirmationDialog(L10n.text("Start activity"), isPresented: $showingStartOptions, titleVisibility: .visible) {
             Button(L10n.text("Record workout without camera")) { sheet = .workout }
             Button(L10n.text("Record with Live camera")) { showingLive = true }
@@ -196,27 +197,19 @@ struct RootView: View {
     @ViewBuilder private var selectedScreen: some View {
         switch store.tab {
         case .home:
-            HomeView(openMetric: openMetric, openJournal: { sheet = .journal }, openActivity: { sheet = .activity }, openWorkout: { showingStartOptions = true }, openHealth: { showingHealthMonitor = true }, openStress: { sheet = .stress }, openActivities: { sheet = .activities }, openDevice: { sheet = .device }, importData: { restoringBackup = false; importing = true }, exportData: { sheet = .measurementExport }, openLive: { showingLive = true }, openReview: { sheet = .review })
+            HomeView(openMetric: openMetric, openJournal: { sheet = .journal }, openActivity: { sheet = .activity }, openWorkout: { showingStartOptions = true }, openHealth: { showingHealthMonitor = true }, openActivities: { sheet = .activities }, openDevice: { sheet = .device }, importData: { restoringBackup = false; importing = true }, exportData: { sheet = .measurementExport }, openLive: { showingLive = true }, openReview: { sheet = .review })
         case .sleep: MetricDetailView(metric: .sleep, embedded: true)
         case .recovery: MetricDetailView(metric: .recovery, embedded: true)
         case .strain: MetricDetailView(metric: .strain, embedded: true)
         case .nutrition: NutritionRootView()
         case .health:
-            HealthView(openMonitor: { showingHealthMonitor = true }, importData: { restoringBackup = false; importing = true })
-        case .community:
-            CommunityView(openActivity: { sheet = .activity }, importData: { restoringBackup = false; importing = true })
-        case .profile:
-            ProfileView(openJournal: { sheet = .journal }, openDevice: { sheet = .device }, exportData: exportData)
+            HealthView(openMonitor: { showingHealthMonitor = true }, openAppleHealth: { sheet = .appleHealth }, importData: { restoringBackup = false; importing = true })
         case .menu:
             MenuView(openDevice: { sheet = .device }, importData: { restoringBackup = false; importing = true }, exportData: exportData,
-                     openDataHelp: { sheet = .data }, openAbout: { sheet = .about }, openReference: { sheet = .reference },
-                     showExamples: {
-                         if recorder.isRecording { message = "Finish or discard your recording before replacing local data." }
-                         else { store.restoreExamples() }
-                     }, clearData: { confirmClear = true },
+                     openDataHelp: { sheet = .data }, openAbout: { sheet = .about }, clearData: { confirmClear = true },
                      openWorkout: { sheet = .workout },
                      openActivities: { sheet = .activities }, exportBackup: exportBackup,
-                     restoreBackup: { restoringBackup = true; importing = true }, openLive: { showingLive = true }, openTier: { sheet = .tier }, openHealth: { showingHealthMonitor = true }, openCommunity: { store.tab = .community }, openProfile: { showingProfile = true }, openJournal: { sheet = .journal })
+                     restoreBackup: { restoringBackup = true; importing = true }, openLive: { showingLive = true }, openHealth: { showingHealthMonitor = true }, openAppleHealth: { sheet = .appleHealth }, openProfile: { showingProfile = true }, openJournal: { sheet = .journal })
         }
     }
 
@@ -231,9 +224,8 @@ struct RootView: View {
                 HStack {
                     Button { showingProfile = true } label: { Image(systemName: "gearshape").font(.system(size: 25, weight: .light)).frame(width: 44, height: 44) }.accessibilityLabel(L10n.text("Profile settings"))
                     Spacer()
-                    Link(destination: URL(string: "https://shop.whoop.com/")!) { Image(systemName: "cart").font(.system(size: 25, weight: .light)).frame(width: 44, height: 44) }.accessibilityLabel(L10n.text("Open the official WHOOP shop"))
                 }
-            } else if store.tab != .health && store.tab != .community {
+            } else if store.tab != .health {
             HStack(spacing: 0) {
                 Button { showingProfile = true } label: {
                     HStack(spacing: 0) {
@@ -247,7 +239,7 @@ struct RootView: View {
                 }.buttonStyle(.plain).frame(width: 92, alignment: .leading).accessibilityLabel(L10n.text("Profile, \(streak) day streak"))
                 Spacer(minLength: 145)
                 Button { sheet = .device } label: {
-                    TrackerStatusIcon(connected: device.connectedName != nil, offBody: device.wearState == .offBody)
+                    TrackerStatusIcon(connected: device.connectedName != nil, offBody: device.isOffBody)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                     .accessibilityLabel(L10n.text("Open tracker status"))
@@ -263,7 +255,7 @@ struct RootView: View {
         HStack(spacing: 10) {
             HStack(spacing: 0) {
                 ForEach(AppTab.navigationTabs) { tab in
-                    let selected = store.tab == tab || ([AppTab.profile, .nutrition].contains(store.tab) && tab == .menu)
+                    let selected = store.tab == tab
                     Button {
                         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) { store.tab = tab }
                     } label: {

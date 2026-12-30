@@ -91,28 +91,27 @@ final class HealthDataModel: ObservableObject {
             await current.value
             return
         }
-        guard automaticSleepEnabled, !store.isLoadingSavedData, !store.isImporting, !store.isExampleMode else { return }
+        guard automaticSleepEnabled, !store.isLoadingSavedData, !store.isImporting else { return }
         if !force, Date().timeIntervalSince(lastSleepRead ?? .distantPast) < 90 { return }
         let epoch = refreshEpoch
-        let generation = store.trackerDataGeneration
         let task = Task { @MainActor in
             defer { sleepRefresh = nil }
             repeat {
                 sleepChangedDuringQuery = false
-                await readAndSaveSleep(store: store, generation: generation, epoch: epoch)
+                await readAndSaveSleep(store: store, epoch: epoch)
             } while sleepChangedDuringQuery && automaticSleepEnabled && epoch == refreshEpoch
         }
         sleepRefresh = task
         await task.value
     }
 
-    private func readAndSaveSleep(store: AppStore, generation: UUID, epoch: UUID) async {
+    private func readAndSaveSleep(store: AppStore, epoch: UUID) async {
         do {
             let now = Date()
             let oldestWakeDay = DashboardDatePolicy.today(now: now).addingTimeInterval(-6 * 86_400)
             let nights = try await readNights(start: now.addingTimeInterval(-9 * 86_400), end: now)
-            guard automaticSleepEnabled, refreshEpoch == epoch, generation == store.trackerDataGeneration,
-                  !store.isImporting, !store.isLoadingSavedData, !store.isExampleMode else { return }
+            guard automaticSleepEnabled, refreshEpoch == epoch,
+                  !store.isImporting, !store.isLoadingSavedData else { return }
             let updates: [DailySnapshot] = nights.compactMap { date, minutes in
                 guard date >= oldestWakeDay else { return nil }
                 var day = DailySnapshot.empty(on: date)
@@ -169,42 +168,38 @@ final class HealthDataModel: ObservableObject {
             try await requestReadAccess(to: Set<HKObjectType>([steps, energy, resting, breathing, heartRate, sleep]))
             try Task.checkCancellation()
             status = "Reading your measurements…"
-            // Include today so far and the previous N-1 UTC dates, never future samples.
+            // Today so far and the previous days, from midnight to midnight where the wearer is.
             let now = Date()
-            let today = DayCalendar.start(of: now)
-            guard let start = DayCalendar.utc.date(byAdding: .day, value: 1 - days, to: today) else {
-                throw HealthImportProblem.invalidRange
-            }
+            let today = DashboardDatePolicy.today(now: now)
+            let firstDay = today.addingTimeInterval(Double(1 - days) * 86_400)
+            guard let start = DeviceModel.localDay(firstDay)?.start else { throw HealthImportProblem.invalidRange }
             let rangePredicate = HKQuery.predicateForSamples(withStart: start, end: now, options: .strictStartDate)
             let rateResult = try await boundedSamples(type: heartRate, predicate: rangePredicate,
                                                             limit: heartRateLimit + 1) { samples in
-                // DailySnapshot identifies rates by timestamp. Resolve simultaneous source
-                // records deterministically, rather than introducing duplicate identities.
-                var records: [Date: (String, Double)] = [:]
+                // One average per five minutes keeps the saved file small.
+                var totals: [Int: (sum: Double, count: Double)] = [:]
                 for case let sample as HKQuantitySample in samples {
                     let value = sample.quantity.doubleValue(for: .count().unitDivided(by: .minute()))
                     guard value.isFinite, (1...300).contains(value) else { continue }
-                    let identifier = sample.uuid.uuidString
-                    if let previous = records[sample.startDate], previous.0 <= identifier { continue }
-                    records[sample.startDate] = (identifier, value)
+                    let slot = Int(sample.startDate.timeIntervalSince1970) / 300
+                    totals[slot, default: (0, 0)].sum += value
+                    totals[slot, default: (0, 0)].count += 1
                 }
-                return records.map { HeartRateSample(timestamp: $0.key, bpm: $0.value.1) }
-                    .sorted { $0.timestamp < $1.timestamp }
+                return totals.sorted { $0.key < $1.key }.map {
+                    HeartRateSample(timestamp: Date(timeIntervalSince1970: Double($0.key * 300)), bpm: $0.value.sum / $0.value.count)
+                }
             }
             let rates = rateResult.value
             let heartRateCapped = rateResult.capped
-            let localToday = DashboardDatePolicy.today(now: now)
-            let firstWakeDay = localToday.addingTimeInterval(Double(1 - days) * 86_400)
-            var nights = try await readNights(start: firstWakeDay.addingTimeInterval(-2 * 86_400), end: now)
-                .filter { (firstWakeDay...localToday).contains($0.key) }
-            let ratesByDay = Dictionary(grouping: rates.prefix(heartRateLimit)) { DayCalendar.start(of: $0.timestamp) }
+            let nights = try await readNights(start: firstDay.addingTimeInterval(-2 * 86_400), end: now)
+                .filter { (firstDay...today).contains($0.key) }
+            let ratesByDay = Dictionary(grouping: rates) { DashboardDatePolicy.today(now: $0.timestamp) }
             var result: [DailySnapshot] = []
             for offset in 0..<days {
                 try Task.checkCancellation()
-                guard let dayStart = DayCalendar.utc.date(byAdding: .day, value: offset, to: start),
-                      let next = DayCalendar.utc.date(byAdding: .day, value: 1, to: dayStart) else { continue }
-                let dayEnd = min(next, now)
-                let predicate = HKQuery.predicateForSamples(withStart: dayStart, end: dayEnd, options: .strictStartDate)
+                let date = firstDay.addingTimeInterval(Double(offset) * 86_400)
+                guard let interval = DeviceModel.localDay(date) else { continue }
+                let predicate = HKQuery.predicateForSamples(withStart: interval.start, end: min(interval.end, now), options: .strictStartDate)
                 let stepCount = try await statistic(type: steps, predicate: predicate, options: .cumulativeSum, unit: .count())
                 let energyKcal = try await statistic(type: energy, predicate: predicate, options: .cumulativeSum, unit: .kilocalorie())
                 let restingRate = try await statistic(type: resting, predicate: predicate, options: .discreteAverage,
@@ -215,11 +210,11 @@ final class HealthDataModel: ObservableObject {
                       valid(restingRate, in: 1...300), valid(respiratoryRate, in: 0...100) else {
                     throw HealthImportProblem.invalidMeasurements
                 }
-                let sleepMinutes = nights.removeValue(forKey: dayStart) ?? 0
-                let dayRates = (ratesByDay[dayStart] ?? []).filter { $0.timestamp >= dayStart && $0.timestamp < dayEnd }
+                let sleepMinutes = nights[date] ?? 0
+                let dayRates = ratesByDay[date] ?? []
                 guard stepCount != nil || energyKcal != nil || restingRate != nil || respiratoryRate != nil ||
                         sleepMinutes > 0 || !dayRates.isEmpty else { continue }
-                var day = DailySnapshot(date: dayStart, recovery: nil, strain: nil, sleepPerformance: nil,
+                var day = DailySnapshot(date: date, recovery: nil, strain: nil, sleepPerformance: nil,
                     sleepMinutes: sleepMinutes, sleepNeededMinutes: 0,
                     restingHeartRate: restingRate, hrv: nil, respiratoryRate: respiratoryRate,
                     steps: Int((stepCount ?? 0).rounded()), energyKcal: energyKcal ?? 0,
@@ -228,15 +223,6 @@ final class HealthDataModel: ObservableObject {
                 result.append(day)
                 status = "Read \(offset + 1) of \(days) days…"
             }
-            // A local wake date can already be tomorrow in the archive's UTC calendar.
-            // Keep such nights even when that date falls outside the quantities' UTC range.
-            for (wakeDay, minutes) in nights {
-                var day = DailySnapshot.empty(on: wakeDay)
-                day.sleepMinutes = minutes
-                day.sleepFromAppleHealth = true
-                result.append(day)
-            }
-            result.sort { $0.date < $1.date }
             guard !result.isEmpty else { throw HealthImportProblem.noData }
             status = "Read measurements for \(result.count) \(result.count == 1 ? "day" : "days")." +
                 (heartRateCapped ? " Heart rate reached the 90,000-record limit; later records are omitted. Other daily measurements cover the full range." : "")

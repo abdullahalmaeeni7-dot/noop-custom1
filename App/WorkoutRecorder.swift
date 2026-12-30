@@ -3,7 +3,7 @@ import Combine
 import UIKit
 import WHOOPCore
 
-/// A foreground recorder. Device timestamps use receipt time; strap epoch is not inferred.
+/// Records a named workout from live heart rate. Readings carry the time they arrived.
 @MainActor
 final class WorkoutRecorder: ObservableObject {
     @Published private(set) var isRecording = false
@@ -79,13 +79,13 @@ final class WorkoutRecorder: ObservableObject {
             lastSampleDate = date; heartRateIsFresh = true
             let processed = processedCount + (engine?.processedSampleCount ?? 0)
             localStrain = processed > 0 ? try StrainCalculator.scaledScore(raw: baseRaw + (engine?.rawStrain ?? 0)) : nil
-            status = processed > 0 ? "Recording live heart rate. Local strain is an estimate." : "Collecting heart rate. The local estimate needs at least 32 fresh samples."
+            status = processed > 0 ? "Recording live heart rate." : "Collecting heart rate. Strain appears after about half a minute."
         } catch { status = "A reading was skipped: \(error.localizedDescription)" }
     }
     func save(to store: AppStore) throws {
         guard isRecording, let started else { return }
         tick()
-        try store.saveRecordedWorkout(name: name, start: started, durationSeconds: max(1, elapsedSeconds), heartRates: rates, localStrain: localStrain)
+        try store.saveRecordedWorkout(name: name, start: started, durationSeconds: max(1, elapsedSeconds), strain: localStrain)
         isRecording = false; isPaused = false; engine = nil; pauseStarted = nil
         rates = []; status = "Workout saved on this iPhone."
     }
@@ -101,132 +101,5 @@ final class WorkoutRecorder: ObservableObject {
         heartRateIsFresh = !isPaused && (lastSampleDate.map { (0...10).contains(Date().timeIntervalSince($0)) } ?? false)
         if elapsedSeconds >= 21_600 { status = "Recording limit reached. Save this session before starting another." }
         else if !isPaused, !heartRateIsFresh, lastSampleDate != nil { status = "Waiting for fresh heart rate. Missing readings are not filled in." }
-    }
-}
-
-
-/// Automatic tracking is separate from manually named workouts. Only delivered BLE
-/// readings count; there is no strap-history backfill or synthesized overnight score.
-@MainActor
-final class DailyTrackerRecorder: ObservableObject {
-    nonisolated static let restingKey = "whoop.tracking.resting.v1"
-    nonisolated static let maximumKey = "whoop.tracking.maximum.v1"
-    @Published private(set) var error: String?
-    @Published private(set) var detectedActivity: ActivityRecord?
-    private var accumulator = DailyTrackerAccumulator()
-    private var detector = TrackerActivityDetector()
-    private var checkpoints: [UUID: TrackerActivityCheckpoint] = [:]
-    private var subscriptions: Set<AnyCancellable> = []
-    private weak var store: AppStore?
-    private weak var manual: WorkoutRecorder?
-    private var generation: UUID?
-    private var firstPendingAt: Date?
-    private var lastSaveAttempt = Date.distantPast
-    private static let bufferWindow: TimeInterval = 7 * 24 * 60 * 60
-    /// Each save rewrites the whole data file. While the phone is locked, saving
-    /// every 15 seconds overnight costs enough energy for iOS to end the app,
-    /// which stops collection. Disconnects, off-body events and leaving the app
-    /// still save immediately.
-    private var saveInterval: TimeInterval {
-        UIApplication.shared.applicationState == .background ? 60 : 15
-    }
-
-    func bind(_ device: DeviceModel, to store: AppStore, manualRecorder: WorkoutRecorder) {
-        guard subscriptions.isEmpty else { return }
-        self.store = store
-        manual = manualRecorder
-        generation = store.trackerDataGeneration
-
-        // These publishers and the CoreBluetooth delegate run on the main queue.
-        // Process them in delivery order, including contact changes between samples.
-        device.heartRateSamples.sink { [weak self] in self?.receive($0) }.store(in: &subscriptions)
-        device.$wearState.removeDuplicates().sink { [weak self] state in
-            if state == .offBody { self?.interrupt() }
-        }.store(in: &subscriptions)
-        device.$connectedName.dropFirst().sink { [weak self] name in
-            if name == nil { self?.interrupt() }
-        }.store(in: &subscriptions)
-        manualRecorder.$isRecording.sink { [weak self] recording in
-            if recording { self?.interruptDetection() }
-        }.store(in: &subscriptions)
-        Timer.publish(every: 15, on: .main, in: .common).autoconnect().sink { [weak self] now in
-            self?.detector.expire(at: now)
-            if self?.detector.activity == nil, self?.detectedActivity != nil { self?.detectedActivity = nil }
-            self?.flush()
-        }.store(in: &subscriptions)
-    }
-
-    private func interruptDetection() {
-        detector.interrupt()
-        if detectedActivity != nil { detectedActivity = nil }
-    }
-
-    private func interrupt() {
-        interruptDetection()
-        accumulator.interruptStream()
-        flush()
-    }
-
-    private func synchronizeGeneration() {
-        if generation != store?.trackerDataGeneration {
-            accumulator.reset()
-            interruptDetection()
-            checkpoints.removeAll()
-            error = nil
-            firstPendingAt = nil
-            generation = store?.trackerDataGeneration
-        }
-    }
-
-    private func receive(_ sample: HeartRateSample) {
-        synchronizeGeneration()
-        guard store != nil else { return }
-        let now = Date()
-        if let firstPendingAt, sample.timestamp.timeIntervalSince(firstPendingAt) >= Self.bufferWindow {
-            if now.timeIntervalSince(lastSaveAttempt) >= 15 { flush() }
-            // Preserve the oldest unsaved batch. Continue retrying from BLE events
-            // when iOS suspends the timer after a write failure.
-            if self.firstPendingAt != nil {
-                interruptDetection()
-                accumulator.interruptStream()
-                error = "Tracker storage is full or unavailable. New readings are paused until the buffered data can be saved."
-                return
-            }
-        }
-        let savedResting = UserDefaults.standard.double(forKey: Self.restingKey)
-        let savedMaximum = UserDefaults.standard.double(forKey: Self.maximumKey)
-        let resting = (30...110).contains(savedResting) ? savedResting : 55
-        let maximum = (120...230).contains(savedMaximum) ? savedMaximum : 190
-        do {
-            try accumulator.append(sample, resting: resting, maximum: maximum)
-            if firstPendingAt == nil { firstPendingAt = sample.timestamp }
-            if manual?.isRecording != true {
-                let previous = detector.activity
-                detector.receive(sample, resting: resting, maximum: maximum)
-                if let current = detector.activity, current != previous {
-                    let mayInsert = checkpoints[current.id]?.mayInsert ?? (previous?.id != current.id)
-                    checkpoints[current.id] = TrackerActivityCheckpoint(record: current, mayInsert: mayInsert)
-                }
-                if detectedActivity != detector.activity { detectedActivity = detector.activity }
-            }
-            if now.timeIntervalSince(lastSaveAttempt) >= saveInterval { flush() }
-        } catch {
-            // A duplicate or nonfinite reading must never extend a detected activity.
-        }
-    }
-
-    func flush() {
-        synchronizeGeneration()
-        guard let store, !store.isLoadingSavedData, firstPendingAt != nil else { return }
-        lastSaveAttempt = Date()
-        do {
-            try store.saveTrackerReadings(accumulator.pending, activities: Array(checkpoints.values))
-            accumulator.acknowledgeSaved()
-            checkpoints.removeAll()
-            firstPendingAt = nil
-            if error != nil { error = nil }
-        } catch {
-            self.error = error.localizedDescription
-        }
     }
 }

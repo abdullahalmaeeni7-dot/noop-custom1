@@ -16,7 +16,7 @@ public enum MeasurementExportError: LocalizedError, Equatable {
     case noSavedDays, noHeartRates, invalidDate, tooLarge
     public var errorDescription: String? {
         switch self {
-        case .noSavedDays: return "There are no saved measurements in this range. Home examples are never exported."
+        case .noSavedDays: return "There are no saved measurements in this range."
         case .noHeartRates: return "There are no saved heart-rate samples in this range. Choose JSON or Daily CSV for available day measurements."
         case .invalidDate: return "A saved record or selected range has an invalid date."
         case .tooLarge: return "This export is too large. Choose a shorter date range and try again."
@@ -214,7 +214,7 @@ public enum ProfileHighlightsCalculator {
         }
         for day in eligible {
             let date = DayCalendar.start(of: day.date)
-            let rates = day.heartRates.filter { validDate($0.timestamp) && $0.timestamp <= asOf && DayCalendar.start(of: $0.timestamp) == date && $0.bpm.isFinite && (1...300).contains($0.bpm) }
+            let rates = day.heartRates.filter { validDate($0.timestamp) && $0.timestamp <= asOf && DashboardDatePolicy.covers(date, $0.timestamp) && $0.bpm.isFinite && (1...300).contains($0.bpm) }
             let validRecovery = day.recovery.map { (0...100).contains($0) } ?? false
             let validSleep = day.sleepPerformance.map { (0...100).contains($0) } ?? false
             let validStrain = day.strain.map { $0.isFinite && (0...21).contains($0) } ?? false
@@ -226,7 +226,7 @@ public enum ProfileHighlightsCalculator {
                 logged.insert(date)
             }
             let originals = (day.cycleRecords ?? []).filter {
-                $0.measurements.source == .imported && $0.measurements.date == date && DayCalendar.start(of: $0.start) == date && $0.start <= asOf
+                $0.measurements.source == .imported && $0.measurements.date == date && $0.start <= asOf
             }.map(\.measurements)
             for day in [day] + originals {
                 record(&result.bestSleepPerformance, day.sleepPerformance.map(Double.init), date: date, range: 0...100)
@@ -239,7 +239,8 @@ public enum ProfileHighlightsCalculator {
                 record(&result.highestHRV, day.hrv, date: date, range: 0...1000)
                 record(&result.longestSleepMinutes, (1...1440).contains(day.sleepMinutes) ? Double(day.sleepMinutes) : nil, date: date, range: 1...1440)
             }
-            record(&result.maxHeartRate, rates.map(\.bpm).max(), date: date, range: 1...300)
+            let peaks = rates.map(\.bpm) + (day.tracker?.workouts.map { Double($0.peakHeartRate) } ?? [])
+            record(&result.maxHeartRate, peaks.max(), date: date, range: 1...300)
             if validSleep, (day.sleepPerformance ?? 0) >= 70 { sleep70.insert(date) }
             if validRecovery, (day.recovery ?? 0) >= 67 { green.insert(date) }
             if validStrain, (day.strain ?? 0) >= 10 { strain10.insert(date) }

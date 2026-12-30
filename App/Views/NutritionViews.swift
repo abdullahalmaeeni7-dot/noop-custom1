@@ -9,17 +9,11 @@ private enum NutritionRoute: String, Identifiable {
 struct NutritionRootView: View {
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var model: NutritionViewModel
-    @EnvironmentObject private var account: AccountModel
     @State private var route: NutritionRoute?
-    @State private var reviewTask: Task<Void, Never>?
-    @State private var showingMealCamera = false
-    @State private var mealPhoto: Data?
     var body: some View {
         VStack(alignment: .leading, spacing: 21) {
             HStack {
                 NHeading(title: "Nutrition", subtitle: "Your day, fueled.")
-                Button { mealPhoto = nil; showingMealCamera = true } label: { Image(systemName: "camera").font(.system(size: 21)).frame(width: 44, height: 44) }
-                    .accessibilityLabel(L10n.text("Scan a meal with the camera")).accessibilityIdentifier("nutritionQuickCamera")
                 Button { route = .settings } label: { Image(systemName: "slider.horizontal.3").font(.system(size: 20)).frame(width: 44, height: 44) }.accessibilityLabel(L10n.text("Nutrition settings"))
             }
             dateStrip
@@ -40,7 +34,7 @@ struct NutritionRootView: View {
                 case .calories: NutritionDeepDive(kind: .calories)
                 case .protein: NutritionDeepDive(kind: .protein)
                 case .deficit: NutritionDeepDive(kind: .deficit)
-                case .addFood: NutritionFoodForm(initialPhoto: mealPhoto)
+                case .addFood: NutritionFoodForm()
                 case .activity: NutritionExerciseForm()
                 case .weight: NutritionWeightView()
                 case .settings: NutritionSettingsView()
@@ -51,10 +45,6 @@ struct NutritionRootView: View {
                     }
                 }
             }
-            .fullScreenCover(isPresented: $showingMealCamera, onDismiss: {
-                if mealPhoto != nil { route = .addFood }
-            }) { NutritionCameraView { data in mealPhoto = data; showingMealCamera = false } }
-            .onDisappear { reviewTask?.cancel() }
     }
     private var dateStrip: some View {
         VStack(spacing: 10) {
@@ -106,7 +96,7 @@ struct NutritionRootView: View {
             }
         }
         HStack(spacing: 10) {
-            Button(L10n.text("ADD FOOD")) { mealPhoto = nil; route = .addFood }.buttonStyle(NButton())
+            Button(L10n.text("ADD FOOD")) { route = .addFood }.buttonStyle(NButton())
             Button(L10n.text("ACTIVITY")) { route = .activity }.buttonStyle(NButton(secondary: true))
         }
         meals(result)
@@ -120,16 +110,6 @@ struct NutritionRootView: View {
             })) { VStack(alignment: .leading, spacing: 4) { Text(L10n.text("Day is fully logged")).font(NFont.label(13)); Text(L10n.text("Only completed days enter weekly balance totals.")).font(NFont.body(11)).foregroundStyle(NColor.muted) } }
                 .tint(NColor.green).disabled(model.isSaving)
         }
-        NCard {
-            VStack(alignment: .leading, spacing: 12) {
-                NHeading(title: "Day in Review", subtitle: "AI summary from your logged totals")
-                if model.reviewing { ProgressView(L10n.text("Writing your review…")).font(NFont.body(13)).tint(NColor.cyan).frame(minHeight: 60) }
-                else if let review = model.review { Text(L10n.text(review)).font(NFont.body(14)).lineSpacing(3) }
-                else { Text(L10n.text("Generate a short review when you are ready. This sends your day totals to your configured AI provider.")).font(NFont.body(13)).foregroundStyle(NColor.muted) }
-                Button(L10n.text(model.review == nil ? "GENERATE REVIEW" : "REFRESH REVIEW")) { reviewTask = Task { await model.generateReview(account: account) } }
-                    .buttonStyle(NButton(secondary: true)).disabled(model.reviewing || !result.hasLog)
-            }
-        }
         if let error = model.error { NError(message: error) }
         HStack(spacing: 10) {
             Button(L10n.text("WEIGHT LOG")) { route = .weight }.buttonStyle(NButton(secondary: true))
@@ -139,7 +119,7 @@ struct NutritionRootView: View {
     @ViewBuilder private func meals(_ result: NutritionCalculation) -> some View {
         NHeading(title: "Meals", subtitle: "Every entry stays editable before it is saved.")
         let entries = store.nutrition.foods.filter { $0.day == result.day }
-        if entries.isEmpty { NEmpty(title: "Your first meal starts here", detail: "Add food manually, describe a meal, or scan a photo.") }
+        if entries.isEmpty { NEmpty(title: "Your first meal starts here", detail: "Add what you ate, or reuse a saved food.") }
         ForEach(NutritionMeal.allCases) { meal in
             let rows = entries.filter { $0.meal == meal }
             if !rows.isEmpty {
@@ -170,14 +150,14 @@ struct NutritionRootView: View {
         VStack(alignment: .leading, spacing: 12) {
             NHeading(title: "Exercise", subtitle: "Logged energy estimates for this day")
             let rows = store.nutrition.exercises.filter { $0.day == NutritionDay.key(store.selectedDate) }
-            if rows.isEmpty { NEmpty(title: "No exercise logged", detail: "Add an activity or estimate one from a description.", symbol: "figure.run") }
+            if rows.isEmpty { NEmpty(title: "No exercise logged", detail: "Add an activity and the calories it burned.", symbol: "figure.run") }
             else {
                 NCard {
                     ForEach(rows) { entry in
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(entry.name).font(NFont.label(13))
-                                Text(L10n.text(entry.estimated ? "AI estimate · reviewed" : "Manual entry")).font(NFont.body(10)).foregroundStyle(NColor.muted)
+                                Text(L10n.text(entry.estimated ? "Estimate" : "Manual entry")).font(NFont.body(10)).foregroundStyle(NColor.muted)
                             }
                             Spacer()
                             Text(L10n.text("\(nText(entry.kcal)) kcal")).font(NFont.label(12))

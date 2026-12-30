@@ -4,16 +4,13 @@ import WHOOPCore
 import UIKit
 
 /// Pairing and sync use the same components in setup and Device Settings.
-/// No demonstration measurements or simulated connection successes are used here.
 struct PulseTrackerView: View {
     @EnvironmentObject private var tracker: DeviceModel
-    @EnvironmentObject private var store: AppStore
-    @EnvironmentObject private var dailyTracker: DailyTrackerRecorder
-        @AppStorage(DailyTrackerRecorder.restingKey) private var localResting = 55.0
-    @AppStorage(DailyTrackerRecorder.maximumKey) private var localMaximum = 190.0
     @Environment(\.dismiss) private var dismiss
     @State private var advanced = false
     @State private var exporting = false
+    @State private var forgetting = false
+    @State private var connectionLog: URL?
 
     var body: some View {
         NavigationStack {
@@ -25,13 +22,20 @@ struct PulseTrackerView: View {
                         Spacer()
                     }
                     if advanced {
-                        automaticTrackingCard
                         diagnostics
+                        pairingHelp
+                        if let connectionLog {
+                            ShareLink(item: connectionLog) {
+                                Label(L10n.text("SHARE CONNECTION LOG"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                            }.buttonStyle(WButton(filled: false)).accessibilityIdentifier("trackerShareLog")
+                            Text(L10n.text("The log lists connection steps only. It has no heart rate or health values."))
+                                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+                        }
                         Button(L10n.text("OPEN BLUETOOTH PERMISSIONS")) {
                             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                         }.buttonStyle(WButton(filled: false))
-                        if tracker.connectedName != nil {
-                            Button(L10n.text("DISCONNECT")) { tracker.disconnect() }.buttonStyle(WButton(filled: false))
+                        if tracker.hasSavedTracker {
+                            Button(L10n.text("FORGET TRACKER")) { forgetting = true }.buttonStyle(WButton(filled: false))
                         }
                     } else {
                         TrackerHeartRatePanel()
@@ -52,6 +56,10 @@ struct PulseTrackerView: View {
                 .toolbarBackground(PulseColor.top, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
         }.font(PulseFont.body(15)).foregroundStyle(PulseColor.text).tint(.white).preferredColorScheme(.dark)
             .sheet(isPresented: $exporting) { MeasurementExportView() }
+            .onChange(of: advanced) { _, shown in if shown { connectionLog = tracker.connectionLogFile() } }
+            .confirmationDialog(L10n.text("Stop using this tracker?"), isPresented: $forgetting, titleVisibility: .visible) {
+                Button(L10n.text("Forget tracker"), role: .destructive) { tracker.disconnect(); advanced = false }
+            } message: { Text(L10n.text("The app will not reconnect to it. Your saved readings and scores stay on this iPhone.")) }
             .onDisappear { tracker.stop() }
     }
 
@@ -68,51 +76,44 @@ struct PulseTrackerView: View {
     private var diagnostics: some View {
         PulseCard {
             Text(L10n.text("CONNECTION DETAILS")).font(PulseFont.label(11))
-            Text(L10n.text(tracker.status)).font(PulseFont.body(14))
-            Text(L10n.text("Archived packets") + ": " + tracker.savedDeviceHistory.packets.formatted())
-            Text(L10n.text("Recorded beat intervals") + ": " + tracker.savedDeviceHistory.rrIntervals.formatted())
-            Text(L10n.text("Listen for standard Bluetooth heart-rate broadcasts, or try the selected WHOOP service families already implemented. Individual WHOOP 4.0, 5.0 and MG compatibility has not been verified on physical devices."))
-                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
-            Text(L10n.text("Live heart rate is saved automatically. Stored tracker packets can be downloaded and exported. Local estimates are calculations, not WHOOP scores. Import your recorded Recovery, Sleep and Strain scores from a data file."))
-                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
-            Text(L10n.text("Only received intervals count. Saved charts retain one actual reading per minute. Bluetooth background delivery depends on iOS; force-quitting the app or losing connection leaves gaps. Stored tracker history is downloaded separately using Download from tracker."))
-                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
-            Text(L10n.text("The complete packet batch is saved before receipt is confirmed to the band. Charts show one actual heart-rate record per minute. Unknown fields stay raw; they are not converted into invented health measurements."))
-                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+            detail("Tracker", tracker.strap.model?.rawValue)
+            detail("Battery", tracker.strap.batteryPercent.map { $0.formatted(.number.precision(.fractionLength(0))) + "%" })
+            detail("Heart rate", L10n.text(tracker.strap.isConnected ? "Connected" : tracker.isWaiting ? "Waiting for your tracker" : "Not connected"))
+            detail("Stored data", L10n.text(tracker.strap.canSync ? "Ready to sync" : tracker.strap.isConnected ? "Not paired yet" : "Not connected"))
+            detail("Newest record on the strap", tracker.strap.strapNewestRecord.map(shortDate))
+            detail("Heart-rate readings saved", tracker.totals.heartRates.formatted())
+            detail("First saved reading", tracker.totals.oldest.map(shortDate))
+            detail("Latest saved reading", tracker.totals.newest.map(shortDate))
         }
     }
 
-    private var automaticTrackingCard: some View {
+    private func detail(_ title: String, _ value: String?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(L10n.text(title)).font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
+            Spacer(minLength: 12)
+            Text(value ?? "—").font(PulseFont.body(14)).multilineTextAlignment(.trailing)
+        }.accessibilityElement(children: .combine)
+    }
+    private func shortDate(_ date: Date) -> String { date.formatted(date: .abbreviated, time: .shortened) }
+
+    private var pairingHelp: some View {
         PulseCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.text("RECEIVED LIVE READINGS")).font(PulseFont.label())
-                if let recording = store.days.first(where: { $0.date == DayCalendar.start(of: Date()) })?.trackerRecording {
-                    Text(L10n.text("Received readings") + ": " + recording.sampleCount.formatted()).font(PulseFont.body(15))
-                    Text(L10n.text("Counted minutes") + ": " + (recording.observedSeconds / 60).formatted(.number.precision(.fractionLength(1)))).font(PulseFont.body(13))
-                    Text(L10n.text("Last saved") + ": " + recording.lastSampleAt.formatted(date: .omitted, time: .standard)).font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
-                    if WhoopScoreDisplay.allowsLocalEstimates {
-                        Text(L10n.text("LOCAL STRAIN ESTIMATE") + ": " + decimalText(recording.strainEstimate)).font(PulseFont.body(15))
-                    }
-                } else {
-                    Text(L10n.text("Automatic recording starts with the first received heart-rate reading. The local estimate needs at least 32 fresh readings.")).font(PulseFont.body(13))
-                }
-                if let error = dailyTracker.error {
-                    Text(L10n.text("Automatic recording could not be saved.") + " " + error).font(PulseFont.body(13)).foregroundStyle(.orange)
-                    Button(L10n.text("RETRY SAVE")) { dailyTracker.flush() }.frame(minHeight: 44)
-                }
-                Button(L10n.text("VIEW TODAY’S TRACKING")) {
-                    store.selectedDate = DashboardDatePolicy.today(); store.tab = .home; dismiss()
-                }.frame(minHeight: 44)
-                Text(L10n.text("Strain updates from saved tracker readings.")).font(PulseFont.body(13))
-                if WhoopScoreDisplay.allowsLocalEstimates {
-                    Stepper(value: $localResting, in: 30...110) { Text(L10n.text("Resting HR") + ": " + Int(localResting).formatted()) }
-                    Stepper(value: $localMaximum, in: 120...230) { Text(L10n.text("Maximum HR") + ": " + Int(localMaximum).formatted()) }
-                    Text(L10n.text("Set your known heart-rate limits. Defaults are 55 and 190 BPM; they are assumptions, not measured baselines. Changes apply to new readings.")).font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+            Text(L10n.text("IF YOUR TRACKER WILL NOT PAIR")).font(PulseFont.label(11))
+            ForEach(Array([
+                "Close the official WHOOP app. A strap talks to one app at a time.",
+                "Open iPhone Settings › Bluetooth, tap the info button next to your WHOOP and choose Forget This Device.",
+                "Tap the top of the strap until its lights flash blue.",
+                "Come back here, search, and accept the pairing request."
+            ].enumerated()), id: \.offset) { step in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text((step.offset + 1).formatted()).font(PulseFont.number(15)).foregroundStyle(PulseColor.load)
+                    Text(L10n.text(step.element)).font(PulseFont.body(14)).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            Text(L10n.text("Data synced here is cleared from the strap, so the official app will not receive it."))
+                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
         }
     }
-
 }
 
 /// A single, small pairing surface shared by first launch and device settings.
@@ -130,20 +131,20 @@ struct TrackerConnectionPanel: View {
             TrackerBandArtwork().frame(height: tracker.connectedName == nil ? 220 : 200).accessibilityHidden(true)
             if tracker.connectedName != nil {
                 connectionCheck
-                if tracker.canStartCustomStream || tracker.startingCustomStream {
-                    Button(L10n.text(tracker.startingCustomStream ? "STARTING HEART RATE…" : "ENABLE LIVE HEART RATE")) { tracker.startCustomStream() }
-                        .buttonStyle(WButton(filled: false)).disabled(tracker.startingCustomStream)
+                if let trouble = tracker.trouble { TrackerTrouble(message: trouble) }
+                if tracker.strap.problem?.needsPairingAgain == true {
+                    Button(L10n.text("TRY PAIRING AGAIN")) { tracker.search() }.buttonStyle(WButton())
                 }
             } else {
-                Text(L10n.text("Wear your tracker and keep it near your iPhone."))
+                Text(L10n.text(tracker.isWaiting ? "Your tracker will reconnect by itself when it is close to your iPhone." : "Wear your tracker and keep it near your iPhone."))
                     .font(PulseFont.body(16)).foregroundStyle(PulseColor.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                if tracker.isScanning || tracker.isConnecting {
+                if tracker.isScanning || tracker.isConnecting || tracker.isWaiting {
                     HStack(spacing: 12) {
                         ProgressView().tint(.white)
-                        Text(L10n.text(tracker.isConnecting ? "Connecting to your tracker…" : "Searching for your tracker…"))
+                        Text(L10n.text(tracker.isConnecting ? "Connecting to your tracker…" : tracker.isWaiting ? "Waiting for your tracker…" : "Searching for your tracker…"))
                     }.font(PulseFont.body(15)).frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("trackerSearchProgress")
                 }
-                if !tracker.devices.isEmpty {
+                if tracker.isScanning && !tracker.devices.isEmpty {
                     VStack(spacing: 10) {
                         ForEach(tracker.devices) { item in
                             Button { tracker.connect(item) } label: {
@@ -155,20 +156,19 @@ struct TrackerConnectionPanel: View {
                                         Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
                                     }.frame(minHeight: 44)
                                 }
-                            }.buttonStyle(.plain).disabled(tracker.isConnecting).accessibilityLabel(L10n.text("Connect to \(item.name)"))
+                            }.buttonStyle(.plain).accessibilityLabel(L10n.text("Connect to \(item.name)"))
                         }
                     }
                 }
                 if tracker.isConnecting {
-                    Button(L10n.text("CANCEL CONNECTION")) { tracker.disconnect() }.buttonStyle(WButton(filled: false))
+                    Button(L10n.text("CANCEL CONNECTION")) { tracker.cancelConnecting() }.buttonStyle(WButton(filled: false))
                 } else {
                     Button(L10n.text(tracker.isScanning ? "STOP SEARCHING" : "SEARCH FOR MY TRACKER")) {
-                        if tracker.isScanning { tracker.stop() } else { tracker.scan() }
+                        if tracker.isScanning { tracker.stop() } else { tracker.search() }
                     }.buttonStyle(WButton()).accessibilityIdentifier("setupSearchTracker")
                 }
-                if !tracker.isScanning && !tracker.isConnecting {
-                    Text(L10n.text(tracker.status)).font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
-                        .frame(maxWidth: .infinity).multilineTextAlignment(.center).accessibilityIdentifier("setupTrackerStatus")
+                if !tracker.isScanning, let trouble = tracker.trouble {
+                    TrackerTrouble(message: trouble).accessibilityIdentifier("setupTrackerStatus")
                 }
             }
         }
@@ -178,7 +178,7 @@ struct TrackerConnectionPanel: View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
             let evidence = TrackerConnectionEvidence(connected: tracker.connectedName != nil, connecting: tracker.isConnecting,
                                                      heartRate: tracker.heartRate, receivedAt: tracker.heartRateReceivedAt, now: timeline.date)
-            let offBody = tracker.wearState == .offBody
+            let offBody = tracker.isOffBody
             PulseCard {
                 HStack(spacing: 16) {
                     Image(systemName: evidence.state == .receiving ? "heart.fill" : "waveform.path.ecg")
@@ -200,21 +200,30 @@ struct TrackerConnectionPanel: View {
                     else if offBody { Image(systemName: "exclamationmark.circle").foregroundStyle(WColor.yellow) }
                     else { ProgressView().tint(.white) }
                 }.frame(minHeight: 62).accessibilityElement(children: .combine).accessibilityIdentifier("trackerLiveCheck")
-                if evidence.state != .receiving {
-                    DisclosureGroup(L10n.text("HAVING TROUBLE?")) {
-                        Text(L10n.text(tracker.status)).font(PulseFont.body(13)).foregroundStyle(PulseColor.muted).padding(.top, 8)
-                    }.font(PulseFont.label(10)).tint(PulseColor.muted)
+                if let battery = tracker.strap.batteryPercent {
+                    HStack(spacing: 8) {
+                        Image(systemName: tracker.strap.isCharging == true ? "battery.100percent.bolt" : battery < 20 ? "battery.25percent" : "battery.100percent")
+                            .foregroundStyle(battery < 20 && tracker.strap.isCharging != true ? WColor.yellow : PulseColor.mint)
+                        Text(L10n.text("Battery") + ": " + battery.formatted(.number.precision(.fractionLength(0))) + "%")
+                        if tracker.strap.isCharging == true { Text(L10n.text("Charging")).foregroundStyle(PulseColor.muted) }
+                    }.font(PulseFont.body(14)).accessibilityElement(children: .combine).accessibilityIdentifier("trackerBattery")
                 }
             }
         }
     }
 }
 
-/// Download and export are part of the same flow, never competing setup routes.
+private struct TrackerTrouble: View {
+    let message: String
+    var body: some View {
+        Label { Text(L10n.text(message)).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "exclamationmark.circle").foregroundStyle(WColor.yellow) }
+            .font(PulseFont.body(14)).foregroundStyle(PulseColor.muted).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// What has been collected, and how far the first Recovery is.
 struct TrackerSyncPanel: View {
     @EnvironmentObject private var tracker: DeviceModel
-    @EnvironmentObject private var store: AppStore
-    @EnvironmentObject private var dailyTracker: DailyTrackerRecorder
     var body: some View {
         PulseCard {
             HStack {
@@ -222,56 +231,64 @@ struct TrackerSyncPanel: View {
                 Spacer()
                 Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(PulseColor.sleep)
             }
-            if let recording = store.days.first(where: { $0.date == DayCalendar.start(of: Date()) })?.trackerRecording {
+            if tracker.totals.heartRates > 0 {
                 HStack {
-                    Text(L10n.text("Readings saved today (UTC)")).font(PulseFont.body(15))
+                    Text(L10n.text("Heart-rate readings saved")).font(PulseFont.body(15))
                     Spacer()
-                    Text(recording.sampleCount.formatted()).font(PulseFont.number(24))
+                    Text(tracker.totals.heartRates.formatted()).font(PulseFont.number(24)).lineLimit(1).minimumScaleFactor(0.6)
                 }
-                Text(L10n.text("Last saved") + ": " + recording.lastSampleAt.formatted(date: .omitted, time: .shortened))
-                    .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
             }
-            if let error = dailyTracker.error {
-                Text(L10n.text("Automatic recording could not be saved.") + " " + error).font(PulseFont.body(13)).foregroundStyle(.orange)
-                Button(L10n.text("RETRY SAVE")) { dailyTracker.flush() }.frame(minHeight: 44)
+            if let synced = tracker.strap.lastSyncedAt {
+                Text(L10n.text("Last sync") + ": " + synced.formatted(date: .abbreviated, time: .shortened))
+                    .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
             }
-            Text(L10n.text(tracker.historyStatus)).font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
-            if let error = tracker.historyPreviewError {
-                Text(L10n.text("The full raw data is saved, but the chart preview could not update.") + " " + error).font(PulseFont.body(12)).foregroundStyle(.orange)
-            }
-            if tracker.canDownloadHistory || tracker.isDownloadingHistory {
-                Toggle(L10n.text("Automatically sync stored readings"), isOn: Binding(
-                    get: { tracker.automaticHistoryEnabled }, set: tracker.setAutomaticHistory
-                )).tint(PulseColor.mint)
-                Text(L10n.text("This iPhone saves each batch before confirming receipt to the strap. Stored readings can fill gaps after reconnection."))
-                    .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
-            }
-            if tracker.isDownloadingHistory {
-                ProgressView(L10n.text("Downloading tracker records…")).tint(PulseColor.sleep).frame(minHeight: 44)
-                Button(L10n.text("STOP & DISCONNECT")) { tracker.stopHistoryDownload() }.buttonStyle(WButton(filled: false))
-            } else if tracker.canDownloadHistory {
-                Button(L10n.text("SYNC TRACKER")) { tracker.downloadDeviceHistory() }
+            if tracker.strap.isSyncing {
+                HStack(spacing: 12) {
+                    ProgressView().tint(PulseColor.sleep)
+                    Text(L10n.text(tracker.strap.syncedChunks > 0 ? "Syncing stored readings… \(tracker.strap.syncedChunks) batches saved" : "Syncing stored readings…"))
+                }.font(PulseFont.body(15)).frame(minHeight: 44).accessibilityElement(children: .combine).accessibilityIdentifier("trackerSyncProgress")
+            } else if tracker.strap.canSync {
+                Button(L10n.text("SYNC TRACKER")) { tracker.syncNow() }
                     .buttonStyle(WButton()).accessibilityIdentifier("trackerSync")
             } else {
-                Text(L10n.text(tracker.connectedName == nil ? "Connect your tracker to sync its stored readings." : "Full tracker sync is not available on this connection."))
-                    .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+                Text(L10n.text(tracker.connectedName == nil ? "Connect your tracker to sync its stored readings." : "Stored readings sync once your tracker is paired."))
+                    .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
             }
-            if tracker.savedDeviceHistory.batches > 0 {
-                Label(L10n.text("Saved on this iPhone") + ": " + tracker.savedDeviceHistory.heartRateRecords.formatted(), systemImage: "checkmark.circle.fill")
-                    .font(PulseFont.body(14)).foregroundStyle(PulseColor.mint)
-                Button(L10n.text(tracker.isExportingHistory ? "PREPARING ARCHIVE…" : "EXPORT TRACKER ARCHIVE")) { tracker.exportDeviceHistory() }
-                    .buttonStyle(WButton(filled: false)).disabled(tracker.isExportingHistory || tracker.isDownloadingHistory)
-                if let url = tracker.historyExportURL {
-                    ShareLink(item: url) { Label(L10n.text("SAVE OR SHARE ARCHIVE"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44) }
-                }
-                Text(L10n.text("Raw tracker history uses this ZIP export and is separate from the app’s JSON backup."))
-                    .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+            if tracker.isScoring {
+                Text(L10n.text("Working out your sleep, recovery and strain…")).font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
             }
-        }.task { tracker.refreshHistorySummary() }
+            CalibrationProgress()
+            Text(L10n.text("Your strap keeps recording while this app is closed. Open the app near it and the readings sync by themselves."))
+                .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+        }
     }
 }
 
-/// Lightweight shared vector artwork; it never implies a measured battery level.
+/// Recovery compares each night with your own baseline, which takes a few nights to form.
+struct CalibrationProgress: View {
+    @EnvironmentObject private var tracker: DeviceModel
+    var body: some View {
+        if tracker.isCalibrating {
+            let nights = tracker.calibrationNights
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(L10n.text("Learning your baseline")).font(PulseFont.body(15))
+                    Spacer()
+                    Text(L10n.text("\(nights) of \(DeviceModel.nightsNeeded) nights")).font(PulseFont.label(12)).foregroundStyle(PulseColor.mint)
+                }
+                HStack(spacing: 5) {
+                    ForEach(0..<DeviceModel.nightsNeeded, id: \.self) { index in
+                        Capsule().fill(index < nights ? PulseColor.mint : .white.opacity(0.14)).frame(height: 5)
+                    }
+                }
+                Text(L10n.text("Wear your tracker while you sleep. Your first Recovery appears after these nights."))
+                    .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
+            }.accessibilityElement(children: .combine).accessibilityIdentifier("calibrationProgress")
+        }
+    }
+}
+
+/// Lightweight shared vector artwork.
 struct TrackerBandArtwork: View {
     var body: some View {
         GeometryReader { geometry in
@@ -292,8 +309,8 @@ struct TrackerBandArtwork: View {
 
 struct TrackerHeartRatePanel: View {
     @EnvironmentObject private var tracker: DeviceModel
-    @EnvironmentObject private var store: AppStore
     @State private var latest: HeartRateSample?
+    @State private var recorded: [HeartRateSample] = []
     @State private var points: [TrackerChartPoint] = []
 
     var body: some View {
@@ -307,7 +324,7 @@ struct TrackerHeartRatePanel: View {
                 let evidence = TrackerConnectionEvidence(connected: tracker.connectedName != nil,
                     connecting: tracker.isConnecting, heartRate: tracker.heartRate,
                     receivedAt: tracker.heartRateReceivedAt, now: context.date)
-                if let bpm = evidence.liveHeartRate, tracker.wearState != .offBody {
+                if let bpm = evidence.liveHeartRate, !tracker.isOffBody {
                     HStack(alignment: .firstTextBaseline) {
                         Text(decimalText(bpm, places: 0)).font(PulseFont.number(38)).monospacedDigit()
                         Text(L10n.text("BPM")).font(PulseFont.label(11))
@@ -315,7 +332,7 @@ struct TrackerHeartRatePanel: View {
                         Text(L10n.text("LIVE")).font(PulseFont.label(10)).foregroundStyle(PulseColor.mint)
                     }
                 } else {
-                    Text(L10n.text(tracker.wearState == .offBody ? "Tracker off body" : tracker.connectedName == nil ? "Tracker disconnected" : "Waiting for a fresh reading"))
+                    Text(L10n.text(tracker.isOffBody ? "Tracker off body" : tracker.connectedName == nil ? "Tracker disconnected" : "Waiting for a fresh reading"))
                         .font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
                 }
             }
@@ -347,9 +364,8 @@ struct TrackerHeartRatePanel: View {
                 refresh()
             }
             .onReceive(tracker.heartRateSamples) { latest = $0; refresh() }
-            .onChange(of: store.days) { _, _ in refresh() }
-            .onChange(of: store.trackerDataGeneration) { _, _ in latest = nil; refresh() }
-            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in refresh() }
+            // Reloads whenever more readings were saved.
+            .task(id: tracker.totals) { recorded = await tracker.recentHeartRates(); refresh() }
     }
-    private func refresh() { points = TrackerChartData.points(days: store.days, live: latest, now: Date()) }
+    private func refresh() { points = TrackerChartData.points(samples: recorded, live: latest, now: Date()) }
 }

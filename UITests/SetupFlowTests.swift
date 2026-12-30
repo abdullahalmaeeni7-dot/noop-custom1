@@ -203,7 +203,7 @@ final class ReferenceFeatureTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["scoreRing-sleep"].waitForExistence(timeout: 15))
 
-        for (tabID, captureName) in [("health", "15-health"), ("community", "16-community"), ("menu", "17-more")] {
+        for (tabID, captureName) in [("health", "15-health"), ("nutrition", "16-nutrition"), ("menu", "17-more")] {
             let tab = app.buttons["tab-" + tabID]
             tab.tap()
             let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == true"), object: tab)

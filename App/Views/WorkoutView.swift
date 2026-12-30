@@ -29,7 +29,7 @@ struct WorkoutView: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 Text(L10n.text(decimalText(recorder.localStrain))).font(WFont.number(36, bold: true)).foregroundStyle(WColor.blue)
-                                Text(L10n.text("LOCAL STRAIN ESTIMATE")).font(WFont.label(9)).foregroundStyle(WColor.muted)
+                                Text(L10n.text("ACTIVITY STRAIN")).font(WFont.label(9)).foregroundStyle(WColor.muted)
                             }
                         }.padding(.top, 12)
                         Text(L10n.text("\(recorder.samples) recorded samples")).font(WFont.body(13)).foregroundStyle(WColor.muted).padding(.top, 10)
@@ -47,16 +47,20 @@ struct WorkoutView: View {
                         Stepper("Resting HR: \(Int(resting)) BPM", value: $resting, in: 30...110).font(WFont.body(15))
                         Stepper("Maximum HR: \(Int(maximum)) BPM", value: $maximum, in: 120...230).font(WFont.body(15)).padding(.top, 14)
                     }
-                    Text(L10n.text("Use your known resting and maximum heart rates. The local strain estimate uses recorded heart rate and does not replace an official WHOOP daily score."))
+                    Text(L10n.text("Check your resting and maximum heart rate. They set how hard each minute counts toward the strain of this workout."))
                         .font(WFont.body(15)).foregroundStyle(WColor.muted)
                     Button(L10n.text("START RECORDING")) {
                         do { try recorder.start(name: name, resting: resting, maximum: maximum) }
                         catch { self.error = error.localizedDescription }
                     }.buttonStyle(WButton()).disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                Text(L10n.text("Keep this app open while recording. Pauses and missing signal are not filled with invented readings. Recording is limited to 6 hours or 21,600 readings."))
+                Text(L10n.text("Your tracker keeps measuring if you leave the app. A recording can last up to 6 hours."))
                     .font(WFont.body(13)).foregroundStyle(WColor.muted)
             }
+        }
+        .onAppear {
+            guard !recorder.isRecording else { return }
+            maximum = HeartRateZones.maximum(age: store.wearerAge); resting = store.usualRestingHeartRate
         }
         .alert(L10n.text("Recording needs attention"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(L10n.text("OK")) { error = nil }
@@ -111,7 +115,7 @@ private struct ActivityEditView: View {
             VStack(alignment: .leading, spacing: 23) {
                 TextField(L10n.text("Activity"), text: $name).font(WFont.number(26, bold: true))
                 Stepper("\(minutes) minutes", value: $minutes, in: 1...1440)
-                Text(L10n.text("Changing the duration clears its strain value. Recorded heart-rate measurements remain in your day data."))
+                Text(L10n.text("Changing the duration clears the strain of this activity. Your heart rate stays in your day."))
                     .font(WFont.body(14)).foregroundStyle(WColor.muted)
                 Button(L10n.text("SAVE CHANGES")) { store.updateActivity(activity.id, name: name, minutes: minutes); dismiss() }
                     .buttonStyle(WButton()).disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

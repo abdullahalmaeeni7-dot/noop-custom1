@@ -36,11 +36,4 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.text("Untranslated user name", language: .arabic), "Untranslated user name")
         XCTAssertEqual(L10n.text("12 saved days · 3 logged activities", language: .arabic), "12 أيام محفوظة · 3 أنشطة مسجّلة")
     }
-    func testLanguageRequestPreservesFlatAPIContract() throws {
-        struct Food: Encodable { let text: String }
-        struct Request: Decodable { let text: String; let language: String }
-        let data = try JSONEncoder().encode(NutritionLanguageRequest(body: Food(text: "بيضتان"), language: "ar"))
-        let decoded = try JSONDecoder().decode(Request.self, from: data)
-        XCTAssertEqual(decoded.text, "بيضتان"); XCTAssertEqual(decoded.language, "ar")
-    }
 }

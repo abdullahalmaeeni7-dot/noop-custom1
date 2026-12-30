@@ -8,7 +8,7 @@ public enum LiveStrainError: Error, LocalizedError, Equatable {
         case .invalidProfile: return "Enter finite resting and maximum heart rates between 0 and 300, with maximum greater than resting."
         case .invalidSample: return "Heart rate must be finite, greater than zero and at most 300, with a valid nonnegative timestamp."
         case .unorderedTimestamp: return "Live samples must have unique, increasing millisecond timestamps."
-        case .gapTooLarge: return "The heart rate stream has a gap of 30 seconds or more. Start a new local estimate."
+        case .gapTooLarge: return "The heart rate stream has a gap of 30 seconds or more. Start a new recording."
         }
     }
 }

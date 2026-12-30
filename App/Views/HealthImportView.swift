@@ -29,7 +29,7 @@ struct HealthImportView: View {
                             set: { enabled in Task { await health.setAutomaticSleep(enabled, store: store) } }
                         )).disabled(!health.isAvailable || health.requestingSleepAccess)
                             .tint(WColor.green).accessibilityIdentifier("automaticSleepSync")
-                        Text(L10n.text("Read sleep recorded in Apple Health for the past seven days, grouped by wake date. Allow Sleep access when prompted."))
+                        Text(L10n.text("Adds sleep that other apps or a watch saved in Apple Health. Nights measured by your tracker come first."))
                             .font(WFont.body(14)).foregroundStyle(WColor.muted)
                         if let syncStatus = health.sleepSyncStatus {
                             Text(L10n.text(syncStatus)).font(WFont.body(14)).foregroundStyle(WColor.muted)
@@ -48,16 +48,14 @@ struct HealthImportView: View {
                         .disabled(health.isLoading || !pendingDays.isEmpty)
                         Text(L10n.text("Includes steps, active energy, resting heart rate, respiratory rate, heart rate, and time asleep when available."))
                             .font(WFont.body(15)).foregroundStyle(WColor.muted)
-                        Text(L10n.text("Sleep uses the local wake date. Other measurements use UTC days."))
-                            .font(WFont.body(14)).foregroundStyle(WColor.muted)
                     }
                 }
                 WCard {
                     VStack(alignment: .leading, spacing: 12) {
                         SectionHeading(title: "Measurements, in context")
-                        Text(L10n.text("Recovery, Sleep Performance, Strain, and sleep need are not provided by this import. They stay unavailable unless supplied in your day data."))
+                        Text(L10n.text("Apple Health does not contain Recovery, Strain or sleep scores. Those come from your tracker."))
                         Text(L10n.text("Apple Health’s HRV uses SDNN. WHOOP’s HRV uses RMSSD. These are different measurements, so HRV isn’t included in this import."))
-                        Text(L10n.text("Only readable days are saved. Importing updates available measurements on matching days. You can export or delete saved data from Your Data Files."))
+                        Text(L10n.text("Only readable days are saved. Importing updates available measurements on matching days. You can export or delete saved data from More."))
                     }
                     .font(WFont.body(15)).foregroundStyle(WColor.muted)
                 }

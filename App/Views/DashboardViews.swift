@@ -8,13 +8,11 @@ import WHOOPCore
 struct HomeView: View {
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var tracker: DeviceModel
-    @EnvironmentObject private var automaticRecorder: DailyTrackerRecorder
-        let openMetric: (ScoreMetric) -> Void
+    let openMetric: (ScoreMetric) -> Void
     let openJournal: () -> Void
     let openActivity: () -> Void
     let openWorkout: () -> Void
     let openHealth: () -> Void
-    let openStress: () -> Void
     let openActivities: () -> Void
     let openDevice: () -> Void
     let importData: () -> Void
@@ -29,30 +27,20 @@ struct HomeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
             overview.padding(.top, 22).padding(.bottom, 12)
-            if tracker.wearState == .offBody {
+            if tracker.isOffBody {
                 trackingNotice("Tracker off body", detail: "Put your strap back on to resume readings.", symbol: "sensor.tag.radiowaves.forward", color: WColor.yellow)
-            } else if let active = automaticRecorder.detectedActivity, DashboardDatePolicy.isToday(day.date) {
-                trackingNotice("Possible activity in progress", detail: L10n.text("Elevated heart rate") + " · " + Duration.seconds(active.durationMinutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated)), symbol: "waveform.path.ecg", color: WColor.blue)
+            } else if tracker.hasSavedTracker, !tracker.isScanning, let trouble = tracker.trouble {
+                trackingNotice("Your tracker needs attention", detail: trouble, symbol: "exclamationmark.circle", color: WColor.yellow)
             }
-
-            if tracker.connectedName != nil && !DashboardDatePolicy.isToday(day.date) {
-                Button(L10n.text("VIEW TODAY’S TRACKING")) { store.selectedDate = DashboardDatePolicy.today() }.buttonStyle(WButton(filled: false))
-            }
-            if !selectedDayExists(in: store) { setupCard }
-            else { dailyHighlight }
-            if day.strainIsLocalEstimate {
-                Text(L10n.text("LOCAL STRAIN ESTIMATE · RECEIVED HEART RATE ONLY")).font(WFont.label(9)).foregroundStyle(WColor.blue)
-            }
-            if (day.trackerRecording != nil || !day.heartRates.isEmpty) && day.recovery == nil {
-                WCard {
-                    Text(L10n.text("Recovery needs overnight data")).font(WFont.body(15).weight(.semibold))
-                    Text(L10n.text("Import your recorded measurements to add an available Recovery score.")).font(WFont.body(13)).foregroundStyle(WColor.muted)
-                    Button(L10n.text("IMPORT"), action: importData).buttonStyle(WButton(filled: false))
-                }
+            if selectedDayExists(in: store) { dailyHighlight }
+            else if DashboardDatePolicy.isToday(day.date) { setupCard }
+            else { WCard { MissingInline(symbol: "calendar", message: "No data for this day.") } }
+            if tracker.isCalibrating, day.recovery == nil, DashboardDatePolicy.isToday(day.date) {
+                WCard { CalibrationProgress() }
             }
             HStack(spacing: 11) {
                 monitor("HEALTH MONITOR", detail: "View your measurements", symbol: "heart.text.square", tint: WColor.sleep, action: openHealth)
-                monitor("STRESS MONITOR", detail: "About stress data", symbol: "waveform.path", tint: PulseColor.mint, action: openStress)
+                monitor("MY TRACKER", detail: trackerStatus, symbol: "trackerBand", tint: PulseColor.mint, action: openDevice)
             }
             myDay
             plan
@@ -60,6 +48,11 @@ struct HomeView: View {
             if tracker.connectedName != nil { liveHeartRate }
             discover
         }
+    }
+    private var trackerStatus: String {
+        if tracker.connectedName == nil { return tracker.isWaiting ? "Waiting for your tracker" : tracker.isConnecting ? "Connecting…" : "Not connected" }
+        if tracker.strap.isSyncing { return "Syncing…" }
+        return tracker.strap.batteryPercent.map { "Battery \(decimalText($0, places: 0))%" } ?? "Connected"
     }
     private func trackingNotice(_ title: String, detail: String, symbol: String, color: Color) -> some View {
         Button(action: openDevice) {
@@ -96,7 +89,6 @@ struct HomeView: View {
                         case .journal: openJournal()
                         case .strength, .session: openWorkout()
                         case .activity: openActivity()
-                        default: break
                         }
                     }.offset(y: -55).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomTrailing)))
                 }
@@ -111,10 +103,6 @@ struct HomeView: View {
                     .background(LinearGradient(colors: [Color(red: 0.20, green: 0.17, blue: 0.34), Color(red: 0.12, green: 0.27, blue: 0.31)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 13))
             }.buttonStyle(.plain)
             tonight
-            if day.estimatedSleepMinutes != nil && day.sleepMinutes == 0 && day.confirmedSleep == nil {
-                Text(L10n.text("Sleep estimated from tracker heart rate. You can edit it in Sleep."))
-                    .font(WFont.body(12)).foregroundStyle(WColor.muted)
-            }
             SleepReviewEntry(wakeDay: day.date, compact: true).id(day.date)
             activities
             journalCard
@@ -191,8 +179,7 @@ struct HomeView: View {
     }
     private var discover: some View {
         VStack(alignment: .leading, spacing: 15) {
-            Text(L10n.text("Discover More")).font(WFont.body(20).weight(.semibold))
-            monitor("YOUR CONNECTED TRACKER", detail: "Find a sensor, check its status and record your next session.", symbol: "trackerBand", tint: WColor.blue, action: openDevice)
+            Text(L10n.text("Your data")).font(WFont.body(20).weight(.semibold))
             monitor("IMPORT", detail: "Add measurements from your data file.", symbol: "square.and.arrow.down", tint: PulseColor.mint, action: importData)
             monitor("EXPORT", detail: "Save your measurements to Files.", symbol: "square.and.arrow.up", tint: WColor.sleep, action: exportData)
         }
@@ -202,14 +189,9 @@ struct HomeView: View {
         WCard(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(L10n.text("Your day starts here")).font(WFont.number(23, bold: true))
-                Text(L10n.text("Connect your tracker to save received readings and download stored heart-rate history. Import WHOOP data to add official Recovery, Sleep and Strain scores."))
+                Text(L10n.text(tracker.connectedName == nil ? "Connect your tracker to collect your heart rate, sleep and strain, day and night." : "Your tracker is connected. Strain fills in during the day, and Sleep appears after your next night."))
                     .font(WFont.body(15)).foregroundStyle(WColor.muted)
                 Button(L10n.text(tracker.connectedName == nil ? "CONNECT MY TRACKER" : "VIEW MY TRACKER"), action: openDevice).buttonStyle(WButton())
-                HStack(spacing: 12) {
-                    Button(L10n.text("IMPORT"), action: importData).buttonStyle(WButton(filled: false))
-                    Button(L10n.text("EXPORT"), action: exportData).buttonStyle(WButton(filled: false))
-                }
-                Text(L10n.text("You can also import a data file in More → Your data.")).font(WFont.body(12)).foregroundStyle(WColor.muted)
             }
         }
     }
@@ -250,15 +232,11 @@ struct HomeView: View {
                         .accessibilityIdentifier("scoreRing-" + metric.rawValue)
                 }
             }.padding(.horizontal, 15)
-
-            if day.source == .example {
-                Text(L10n.text("EXAMPLE DATA · NOT PERSONAL MEASUREMENTS")).font(WFont.label(7)).tracking(AppLanguage.isArabic ? 0 : 0.8).foregroundStyle(WColor.muted)
-            }
         }.padding(.bottom, 1)
     }
 
     private var dailyHighlight: some View {
-        Button { openMetric(day.strainIsLocalEstimate ? .strain : .recovery) } label: {
+        Button { openMetric(day.recovery == nil ? .strain : .recovery) } label: {
             WCard(padding: 14) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 7) {
@@ -282,9 +260,8 @@ struct HomeView: View {
         return strain >= 14 ? "Pushing Limits" : strain >= 10 ? "Building Momentum" : "Finding Your Balance"
     }
     private var highlightText: String {
-        if day.strainIsLocalEstimate { return "Your connected heart-rate readings are being saved automatically. The local Strain estimate covers received readings only." }
         if let strain = day.strain {
-            if strain >= 14 { return "You worked hard today. Your recorded Strain is \(decimalText(strain)). Explore your activities and Recovery to plan what comes next." }
+            if strain >= 14 { return "You worked hard today. Your Strain is \(decimalText(strain)). Explore your activities and Recovery to plan what comes next." }
             if strain >= 10 { return "You built up a solid day of activity. Review your Strain and Recovery together as you plan your next session." }
             return "Your day has been lighter so far. Check your Recovery and recent activities before deciding what comes next."
         }
@@ -366,30 +343,6 @@ struct HomeView: View {
                 .background(WColor.elevated.opacity(0.8), in: RoundedRectangle(cornerRadius: 5))
         }.buttonStyle(.plain)
     }
-    private var averageHeartRate: Double? {
-        guard !day.heartRates.isEmpty else { return nil }
-        return day.heartRates.map(\.bpm).reduce(0, +) / Double(day.heartRates.count)
-    }
-}
-
-struct MiniMetric: View {
-    let title: String
-    let value: String
-    let unit: String
-    let symbol: String
-    let color: Color
-    var body: some View {
-        WCard {
-            HStack {
-                Text(L10n.text(title)).font(WFont.label(9)).tracking(AppLanguage.isArabic ? 0 : 1).foregroundStyle(WColor.muted)
-                Spacer(); Image(systemName: symbol).font(.system(size: 13)).foregroundStyle(color)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(L10n.text(value)).font(WFont.number(28, bold: true)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(L10n.text(unit)).font(WFont.body(11)).foregroundStyle(WColor.muted)
-            }.padding(.top, 8)
-        }
-    }
 }
 
 struct MissingInline: View {
@@ -412,14 +365,14 @@ struct ActivityRow: View {
                     .foregroundStyle(WColor.blue).frame(width: 35)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(activity.name).font(WFont.number(19, bold: true))
-                    Text("\(utcDateText(activity.start, style: .dateTime.month(.abbreviated).day())) · \(durationText(activity.durationMinutes))")
+                    Text("\(localTimeText(activity.start, style: .dateTime.month(.abbreviated).day())) · \(durationText(activity.durationMinutes))")
                         .font(WFont.body(13)).foregroundStyle(WColor.muted)
                 }
                 Spacer()
                 if let score = activity.strain {
                     VStack(spacing: 3) {
                         Text(L10n.text(decimalText(score))).font(WFont.number(24, bold: true)).foregroundStyle(WColor.blue)
-                        Text(L10n.text(activity.strainIsEstimate == true ? "LOCAL EST." : "STRAIN")).font(WFont.label(8)).foregroundStyle(WColor.muted)
+                        Text(L10n.text("STRAIN")).font(WFont.label(8)).foregroundStyle(WColor.muted)
                     }
                 } else { Text(L10n.text("LOGGED")).font(WFont.label(9)).foregroundStyle(WColor.muted) }
             }
@@ -439,7 +392,7 @@ struct HealthMonitorView: View {
 
     private var liveReading: HeartRateSample? {
         guard let bpm = device.heartRate, let date = device.heartRateReceivedAt,
-              DayCalendar.utc.isDate(date, inSameDayAs: day.date) else { return nil }
+              DashboardDatePolicy.today(now: date) == day.date else { return nil }
         return HeartRateSample(timestamp: date, bpm: bpm)
     }
 
@@ -498,7 +451,7 @@ struct HealthMonitorView: View {
         }
         .sheet(isPresented: $showingReview) { DayReviewView() }
         .onReceive(device.heartRateSamples) { sample in
-            guard DayCalendar.utc.isDate(sample.timestamp, inSameDayAs: day.date) else { return }
+            guard DashboardDatePolicy.today(now: sample.timestamp) == day.date else { return }
             received.append(sample)
             if received.count > 120 { received.removeFirst(received.count - 120) }
         }
@@ -521,7 +474,7 @@ struct HealthMonitorView: View {
                 if let last {
                     Text(decimalText(last.bpm, places: 0)).font(WFont.number(34, bold: true))
                     Text(L10n.text("BPM")).font(WFont.label(10)).foregroundStyle(WColor.muted)
-                    Text(live == nil ? utcDateText(last.timestamp, style: .dateTime.hour().minute()) : L10n.text("LIVE"))
+                    Text(live == nil ? localTimeText(last.timestamp, style: .dateTime.hour().minute()) : L10n.text("LIVE"))
                         .font(WFont.body(12)).foregroundStyle(WColor.muted)
                 } else {
                     Text(L10n.text("No heart-rate samples available")).font(WFont.body(13)).foregroundStyle(WColor.muted)
@@ -576,11 +529,10 @@ struct HealthMonitorView: View {
             "\(L10n.text($0.title))   \($0.formatted) \(L10n.text($0.unit))"
         }
         if let last = day.heartRates.last {
-            let sampleTime = utcDateText(last.timestamp, style: .dateTime.hour().minute().second())
-            rows.insert("\(L10n.text("HEART RATE"))   \(decimalText(last.bpm, places: 0)) \(L10n.text("BPM")) · \(sampleTime) UTC", at: 0)
+            let sampleTime = localTimeText(last.timestamp, style: .dateTime.hour().minute().second())
+            rows.insert("\(L10n.text("HEART RATE"))   \(decimalText(last.bpm, places: 0)) \(L10n.text("BPM")) · \(sampleTime)", at: 0)
         }
         guard !rows.isEmpty else { return nil }
-        if day.source == .example { rows.insert(L10n.text("EXAMPLE DAY"), at: 0) }
         return HealthDayReport(date: utcDateText(day.date, style: .dateTime.year().month(.wide).day()), rows: rows)
     }
 }
@@ -662,28 +614,11 @@ private struct HealthDayReport: Transferable {
                                         withAttributes: [.font: font, .foregroundColor: UIColor.black, .paragraphStyle: style])
             }
             draw(L10n.text("Health report"), y: 45, font: .boldSystemFont(ofSize: 26))
-            draw(date + " UTC", y: 100, font: .systemFont(ofSize: 16))
+            draw(date, y: 100, font: .systemFont(ofSize: 16))
             for (index, row) in rows.enumerated() {
                 draw(row, y: 162 + 50 * CGFloat(index), font: .systemFont(ofSize: 15))
             }
         }
-    }
-}
-
-struct HealthMetricRow: View {
-    let title: String
-    let value: String
-    let unit: String
-    let symbol: String
-    let color: Color
-    var body: some View {
-        HStack(spacing: 11) {
-            Image(systemName: symbol).foregroundStyle(color).frame(width: 22)
-            Text(L10n.text(title)).font(WFont.body(15))
-            Spacer(minLength: 6)
-            Text(L10n.text(value)).font(WFont.number(23, bold: true))
-            Text(L10n.text(value == "—" ? "" : unit)).font(WFont.body(11)).foregroundStyle(WColor.muted).frame(minWidth: 20, alignment: .leading)
-        }.padding(.vertical, 14).accessibilityElement(children: .combine)
     }
 }
 
@@ -729,7 +664,7 @@ struct HeartRateChart: View {
         .chartYScale(domain: lower...upper)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: utcDateFormat(.dateTime.hour())).foregroundStyle(WColor.muted)
+                AxisValueLabel(format: localTimeFormat(.dateTime.hour())).foregroundStyle(WColor.muted)
             }
         }
         .chartYAxis {
@@ -745,23 +680,10 @@ struct HeartRateChart: View {
 struct HealthView: View {
     @EnvironmentObject private var store: AppStore
     let openMonitor: () -> Void
+    let openAppleHealth: () -> Void
     let importData: () -> Void
-    @State private var showingStress = false
-    @State private var showingProfile = false
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            HealthAgeCard()
-            WCard(padding: 18, surface: Color(red: 0.11, green: 0.19, blue: 0.24)) {
-                Label(L10n.text("Your imported scores appear below. Your profile’s WHOOP Age is a personal display setting; the proprietary aging calculation is not supplied by the data import."), systemImage: "info.circle")
-                    .font(WFont.body(14)).foregroundStyle(WColor.sleep)
-            }
-            WCard(padding: 18) {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(L10n.text("PACE OF AGING")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 1)
-                    Text(L10n.text("Not included in your connected data")).font(WFont.body(18))
-                    Button(L10n.text("PERSONALIZE YOUR PROFILE")) { showingProfile = true }.buttonStyle(WButton(filled: false))
-                }
-            }
             Button(action: openMonitor) {
                 WCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 22) {
@@ -773,24 +695,24 @@ struct HealthView: View {
                             healthStatus("HRV", symbol: "waveform.path.ecg", available: store.selectedDay.hrv != nil)
                             healthStatus("TEMP", symbol: "thermometer.medium", available: store.selectedDay.skinTemperatureCelsius != nil)
                         }
-                        Text(L10n.text("Indicators show available measurements, not a medical range assessment.")).font(WFont.body(12)).foregroundStyle(WColor.muted)
+                        Text(L10n.text("A check mark means there is a measurement for this day.")).font(WFont.body(12)).foregroundStyle(WColor.muted)
                     }
                 }
             }.buttonStyle(.plain)
-            Button { showingStress = true } label: {
+            TrackerHeartRatePanel()
+            Button(action: openAppleHealth) {
                 WCard(padding: 18) {
                     HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 20) {
-                            Text(L10n.text("STRESS MONITOR")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.8)
-                            Text(L10n.text("Stress measurements are not included in your current data.")).font(WFont.body(17)).foregroundStyle(WColor.muted)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(L10n.text("APPLE HEALTH")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.8)
+                            Text(L10n.text("Add steps, energy and sleep recorded in Apple Health.")).font(WFont.body(15)).foregroundStyle(WColor.muted)
                         }
                         Spacer(); Image(systemName: "chevron.forward").foregroundStyle(WColor.muted)
                     }
                 }
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plain).accessibilityIdentifier("openAppleHealth")
             Button(L10n.text("IMPORT YOUR WHOOP DATA"), action: importData).buttonStyle(WButton(filled: false))
-        }.sheet(isPresented: $showingStress) { StressMonitorView() }
-            .fullScreenCover(isPresented: $showingProfile) { WHOOPProfileView(fallbackName: "Your Profile", fallbackInitials: "YOU") }
+        }
     }
     private func healthStatus(_ label: String, symbol: String, available: Bool) -> some View {
         VStack(spacing: 12) {

@@ -91,7 +91,7 @@ final class LiveLayoutCalendarTests: XCTestCase {
         let result = CameraOverlayData.metrics(mode: .strain, day: day, liveHeartRate: nil, sampleDate: nil, activity: official)
         XCTAssertEqual(result[0].value, "8.8"); XCTAssertEqual(result[0].label, "ACTIVITY STRAIN")
         let local = ActivityRecord(start: now, durationMinutes: 30, name: "Running", strain: 4.2, strainIsEstimate: true)
-        XCTAssertEqual(CameraOverlayData.metrics(mode: .strain, day: day, liveHeartRate: nil, sampleDate: nil, activity: local)[0].value, "15.8")
+        XCTAssertEqual(CameraOverlayData.metrics(mode: .strain, day: day, liveHeartRate: nil, sampleDate: nil, activity: local)[0].value, "4.2")
         let photo = CameraOverlayData.metrics(mode: .live, day: day, liveHeartRate: 98, sampleDate: nil, historical: true)
         XCTAssertEqual(photo[0].label, "DAY AVG BPM"); XCTAssertEqual(photo[0].value, "98")
         XCTAssertEqual(CameraOverlayData.metrics(mode: .live, day: day, liveHeartRate: 98, sampleDate: nil)[0].value, "Connect")

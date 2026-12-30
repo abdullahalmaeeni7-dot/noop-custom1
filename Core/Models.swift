@@ -45,10 +45,8 @@ public struct DailySnapshot: Codable, Identifiable, Equatable, Sendable {
     public var sleepMinutes: Int
     public var sleepFromAppleHealth: Bool?
     public var confirmedSleep: ConfirmedSleep?
-    public var estimatedSleepMinutes: Int? = nil
-    public var estimatedTrackerStrain: Double? = nil
     public var usesConfirmedSleep: Bool { sleepMinutes == 0 && confirmedSleep != nil }
-    public var displayedSleepMinutes: Int { sleepMinutes > 0 ? sleepMinutes : confirmedSleep?.minutes ?? estimatedSleepMinutes ?? 0 }
+    public var displayedSleepMinutes: Int { sleepMinutes > 0 ? sleepMinutes : confirmedSleep?.minutes ?? 0 }
     public var sleepNeededMinutes: Int
     public var restingHeartRate: Double?
     public var hrv: Double?
@@ -57,25 +55,24 @@ public struct DailySnapshot: Codable, Identifiable, Equatable, Sendable {
     public var energyKcal: Double
     public var heartRates: [HeartRateSample]
     public var source: DataSource
-    public var trackerRecording: DailyTrackerRecording?
+    /// Scores and measurements from the band. `combined` applies them.
+    public var tracker: TrackerDayRecord?
     public var oxygenSaturation: Double?
     public var skinTemperatureCelsius: Double?
     public var sleepBreakdown: SleepBreakdown?
-    public var displayedStrain: Double? { strain ?? estimatedTrackerStrain ?? trackerRecording?.strainEstimate }
-    public var strainIsLocalEstimate: Bool { strain == nil && (estimatedTrackerStrain != nil || trackerRecording?.strainEstimate != nil) }
     public var cycleRecords: [WhoopCycleRecord]?
     public var id: Date { date }
 
     public init(date: Date, recovery: Int?, strain: Double?, sleepPerformance: Int?,
                 sleepMinutes: Int, sleepNeededMinutes: Int, restingHeartRate: Double?,
                 hrv: Double?, respiratoryRate: Double?, steps: Int, energyKcal: Double,
-                heartRates: [HeartRateSample], source: DataSource, cycleRecords: [WhoopCycleRecord]? = nil, trackerRecording: DailyTrackerRecording? = nil,
+                heartRates: [HeartRateSample], source: DataSource, cycleRecords: [WhoopCycleRecord]? = nil, tracker: TrackerDayRecord? = nil,
                 oxygenSaturation: Double? = nil, skinTemperatureCelsius: Double? = nil, sleepBreakdown: SleepBreakdown? = nil) {
         self.date = date; self.recovery = recovery; self.strain = strain
         self.sleepPerformance = sleepPerformance; self.sleepMinutes = sleepMinutes
         self.sleepNeededMinutes = sleepNeededMinutes; self.restingHeartRate = restingHeartRate
         self.hrv = hrv; self.respiratoryRate = respiratoryRate; self.steps = steps
-        self.energyKcal = energyKcal; self.heartRates = heartRates; self.source = source; self.cycleRecords = cycleRecords; self.trackerRecording = trackerRecording
+        self.energyKcal = energyKcal; self.heartRates = heartRates; self.source = source; self.cycleRecords = cycleRecords; self.tracker = tracker
         self.oxygenSaturation = oxygenSaturation; self.skinTemperatureCelsius = skinTemperatureCelsius; self.sleepBreakdown = sleepBreakdown
     }
 
@@ -87,7 +84,7 @@ public struct DailySnapshot: Codable, Identifiable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case date, recovery, strain, sleepPerformance, sleepMinutes, sleepNeededMinutes, sleepFromAppleHealth, confirmedSleep
-        case restingHeartRate, hrv, respiratoryRate, steps, energyKcal, heartRates, source, cycleRecords, trackerRecording, oxygenSaturation, skinTemperatureCelsius, sleepBreakdown
+        case restingHeartRate, hrv, respiratoryRate, steps, energyKcal, heartRates, source, cycleRecords, tracker, oxygenSaturation, skinTemperatureCelsius, sleepBreakdown
     }
 
     public init(from decoder: Decoder) throws {
@@ -109,7 +106,7 @@ public struct DailySnapshot: Codable, Identifiable, Equatable, Sendable {
         heartRates = try values.decodeIfPresent([HeartRateSample].self, forKey: .heartRates) ?? []
         source = try values.decodeIfPresent(DataSource.self, forKey: .source) ?? .imported
         cycleRecords = try values.decodeIfPresent([WhoopCycleRecord].self, forKey: .cycleRecords)
-        trackerRecording = try values.decodeIfPresent(DailyTrackerRecording.self, forKey: .trackerRecording)
+        tracker = try values.decodeIfPresent(TrackerDayRecord.self, forKey: .tracker)
         oxygenSaturation = try values.decodeIfPresent(Double.self, forKey: .oxygenSaturation)
         skinTemperatureCelsius = try values.decodeIfPresent(Double.self, forKey: .skinTemperatureCelsius)
         sleepBreakdown = try values.decodeIfPresent(SleepBreakdown.self, forKey: .sleepBreakdown)
@@ -126,7 +123,7 @@ public struct WhoopCycleRecord: Codable, Equatable, Sendable {
         self.id = id; self.start = start; self.measurements = measurements
     }
     public static func dailySummaries(_ records: [WhoopCycleRecord]) -> [DailySnapshot] {
-        Dictionary(grouping: records, by: { DayCalendar.start(of: $0.start) }).map { _, group in
+        Dictionary(grouping: records, by: { DayCalendar.start(of: $0.measurements.date) }).map { _, group in
             let ordered = group.sorted { $0.start == $1.start ? $0.id < $1.id : $0.start < $1.start }
             var day = ordered[ordered.count - 1].measurements
             day.cycleRecords = ordered.count > 1 ? ordered : nil
@@ -154,9 +151,9 @@ public struct ActivityRecord: Codable, Identifiable, Equatable, Sendable {
     public var durationMinutes: Int
     public var name: String
     public var strain: Double?
-    /// True only for a local reference estimate, never an imported official score.
+    /// True when this app calculated the strain, false for an imported score.
     public var strainIsEstimate: Bool?
-    /// True for a local, HR-only possible activity. Unset in older backups.
+    /// True when the band noticed the activity and the wearer has not edited it.
     public var automaticallyDetected: Bool?
     public init(id: UUID = UUID(), start: Date, durationMinutes: Int, name: String, strain: Double? = nil, strainIsEstimate: Bool? = nil, automaticallyDetected: Bool? = nil) {
         self.id = id; self.start = start; self.durationMinutes = durationMinutes

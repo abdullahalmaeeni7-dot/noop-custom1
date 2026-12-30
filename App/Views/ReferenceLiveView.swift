@@ -7,8 +7,6 @@ import WHOOPCore
 
 /// Full-screen camera composition measured from the supplied Live reference.
 struct ReferenceLiveView: View {
-    let reference: PulseHomeDay?
-    @AppStorage(WhoopScoreDisplay.estimatePreferenceKey) private var showLocalEstimates = false
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var device: DeviceModel
     @EnvironmentObject private var recorder: WorkoutRecorder
@@ -41,13 +39,13 @@ struct ReferenceLiveView: View {
     @State private var busy = false
     @State private var message: String?
     @State private var showTracker = false
-    @State private var useHomeExample = true
     @State private var task: Task<Void, Never>?
     @State private var clipStarted: Date?
     @State private var activityName = "Running"
     @State private var resting = 55.0
     @State private var maximum = 190.0
     @State private var confirmDiscard = false
+    @State private var dayHeartRates: [HeartRateSample] = []
     @State private var showCameraOptions = false
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -65,6 +63,7 @@ struct ReferenceLiveView: View {
         }.ignoresSafeArea().statusBarHidden(true).preferredColorScheme(.dark)
             .task {
                 recordedDate = store.selectedDate
+                maximum = HeartRateZones.maximum(age: store.wearerAge); resting = store.usualRestingHeartRate
                 if savedLayout.count <= 65_536, let restored = try? JSONDecoder().decode(LiveOverlayLayout.self, from: savedLayout) { layout = restored }
                 if photoData == nil { await openCamera() }
             }
@@ -74,12 +73,17 @@ struct ReferenceLiveView: View {
                 camera.engine.update(snapshot())
             }
             .onChange(of: layout) { _, _ in mediaURL = nil; camera.engine.update(snapshot()) }
-            .onChange(of: recordedDate) { _, _ in useHomeExample = false; activityID = nil; mediaURL = nil; camera.engine.update(snapshot()) }
+            .onChange(of: recordedDate) { _, _ in activityID = nil; mediaURL = nil; camera.engine.update(snapshot()) }
+            .task(id: recordedDate) {
+                dayHeartRates = []
+                guard let interval = DeviceModel.localDay(recordedDate) else { return }
+                let found = await device.heartRates(from: interval.start, to: min(interval.end, Date()))
+                if !Task.isCancelled { dayHeartRates = found }
+            }
             .onReceive(device.heartRateSamples) { sample in
                 graphSamples.append(sample)
                 if graphSamples.count > 120 { graphSamples.removeFirst(graphSamples.count - 120) }
             }
-            .onChange(of: showLocalEstimates) { _, value in if !value { activityID = nil } }
             .onChange(of: photo) { _, item in loadPhoto(item) }
             .onChange(of: camera.movie) { _, url in if let url { mediaURL = url; drawer = true } }
             .onChange(of: camera.recording) { _, recording in clipStarted = recording ? Date() : nil }
@@ -252,17 +256,8 @@ struct ReferenceLiveView: View {
     }
 
     private var day: DailySnapshot {
-        guard useHomeExample, store.isExampleMode, let reference, let date = NutritionDay.date(reference.id) else {
-            return store.days.first { DayCalendar.start(of: $0.date) == DayCalendar.start(of: recordedDate) } ?? DailySnapshot.empty(on: recordedDate)
-        }
-        var day = DailySnapshot.empty(on: date, source: .example)
-        day.strain = reference.load; day.recovery = reference.readiness; day.sleepPerformance = reference.sleep
-        let components = reference.sleepDuration.split(separator: ":").compactMap { Int($0) }
-        day.sleepMinutes = components.count == 2 ? components[0] * 60 + components[1] : 0
-        if let energy = reference.statistics.first(where: { $0.id == "energy" }) {
-            day.energyKcal = Double(energy.value.replacingOccurrences(of: ",", with: "")) ?? 0
-        }
-        // Home fixtures remain illustrative and are never written into AppStore.
+        var day = store.days.first { DayCalendar.start(of: $0.date) == DayCalendar.start(of: recordedDate) } ?? .empty(on: recordedDate)
+        if !dayHeartRates.isEmpty { day.heartRates = dayHeartRates }
         return day
     }
     private func snapshot() -> LiveOverlaySnapshot {
@@ -273,10 +268,10 @@ struct ReferenceLiveView: View {
         let hr = historical ? average : (useRecorder ? recorder.latestHeartRate : device.heartRate)
         let received = photoData == nil ? (useRecorder ? recorder.latestSampleDate : device.heartRateReceivedAt) : nil
         let elapsed = clipStarted.map { max(0, Int(Date().timeIntervalSince($0))) } ?? recorder.elapsedSeconds
-        let metrics = CameraOverlayData.metrics(mode: mode, day: day, liveHeartRate: hr, sampleDate: received, now: now, elapsedSeconds: elapsed, allowLocalEstimates: showLocalEstimates,
+        let metrics = CameraOverlayData.metrics(mode: mode, day: day, liveHeartRate: hr, sampleDate: received, now: now, elapsedSeconds: elapsed,
                                                 activity: store.activities.first { $0.id == activityID }, historical: historical)
         let exists = store.days.contains { DayCalendar.utc.isDate($0.date, inSameDayAs: day.date) }
-        let label = day.source == .example ? "EXAMPLE" : exists ? "RECORDED DAY" : "NO SAVED DATA"
+        let label = exists ? "RECORDED DAY" : "NO SAVED DATA"
         return LiveOverlaySnapshot(title: "WHOOP Live", source: label,
                                    values: metrics.map(\.value), labels: metrics.map(\.label), heartRateIndex: mode == .live && !historical ? 0 : nil,
                                    sampleDate: received, referenceMode: mode, referenceMetrics: metrics,
@@ -347,7 +342,7 @@ struct ReferenceLiveView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     layoutControls
                     PulseCard {
-                        Text(L10n.text("\(day.source == .example ? "Example" : "Saved") day stats")).font(PulseFont.body(20).weight(.semibold))
+                        Text(L10n.text("Saved day stats")).font(PulseFont.body(20).weight(.semibold))
                         Button { pickingRecordedDate = true } label: {
                             HStack { Text(utcDateText(recordedDate, style: .dateTime.month(.wide).day().year())); Spacer(); Image(systemName: "calendar") }
                                 .frame(minHeight: 44)
@@ -355,18 +350,15 @@ struct ReferenceLiveView: View {
                         if !DashboardDatePolicy.isToday(recordedDate) {
                             Button(L10n.text("USE TODAY")) { recordedDate = DashboardDatePolicy.today() }.frame(minHeight: 44)
                         }
-                        let activities = store.activities.filter { DayCalendar.start(of: $0.start) == DayCalendar.start(of: recordedDate) && $0.strain != nil && ($0.strainIsEstimate != true || showLocalEstimates) }
+                        let activities = store.activities.filter { DashboardDatePolicy.today(now: $0.start) == DayCalendar.start(of: recordedDate) && $0.strain != nil }
                         if !activities.isEmpty {
                             Picker(L10n.text("Strain source"), selection: $activityID) {
                                 Text(L10n.text("Day Strain")).tag(Optional<UUID>.none)
                                 ForEach(activities) { activity in Text(activity.name).tag(Optional(activity.id)) }
                             }.frame(minHeight: 44)
                         }
-                        Text(L10n.text("Overview shows day Strain, Recovery and hours asleep. Live shows received heart rate and day totals; calories are not a workout estimate."))
+                        Text(L10n.text("Overview shows day Strain, Recovery and hours asleep. Live shows your heart rate now and the totals of the day."))
                             .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
-                        if store.isExampleMode, reference != nil {
-                            Toggle(L10n.text("Use Home reference example"), isOn: $useHomeExample).frame(minHeight: 44)
-                        }
                         Button(L10n.text("CONNECT TRACKER")) { showTracker = true }.font(PulseFont.label(12)).frame(minHeight: 44)
                     }
                     PulseCard {
@@ -503,7 +495,7 @@ struct ReferenceLiveView: View {
                 TextField(L10n.text("Activity name"), text: $activityName).frame(minHeight: 44)
                 Stepper("Resting HR: \(Int(resting))", value: $resting, in: 30...110).frame(minHeight: 44)
                 Stepper("Maximum HR: \(Int(maximum))", value: $maximum, in: 120...230).frame(minHeight: 44)
-                Text(L10n.text("Use your known heart-rate limits. Starting a workout saves received samples when you finish; the local Strain estimate is separate from the saved day Strain shown in the overlay."))
+                Text(L10n.text("Check your resting and maximum heart rate, then start. The workout and its strain are saved when you finish."))
                     .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
                 Button(L10n.text("START WORKOUT")) {
                     do { try recorder.start(name: activityName, resting: resting, maximum: maximum) }

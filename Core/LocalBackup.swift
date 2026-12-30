@@ -9,16 +9,15 @@ public struct LocalBackup: Codable, Equatable, Sendable {
     public var days: [DailySnapshot]
     public var journal: [JournalEntry]
     public var activities: [ActivityRecord]
-    public var whoopAccountUserID: Int64?
     public var nutrition: NutritionData?
     public var profile: ProfilePersonalization?
 
     public init(format: String = "WHOOP_LOCAL_BACKUP", version: Int = 1,
                 exportedAt: Date = Date(), selectedDate: Date, days: [DailySnapshot],
-                journal: [JournalEntry], activities: [ActivityRecord], whoopAccountUserID: Int64? = nil, nutrition: NutritionData? = nil, profile: ProfilePersonalization? = nil) {
+                journal: [JournalEntry], activities: [ActivityRecord], nutrition: NutritionData? = nil, profile: ProfilePersonalization? = nil) {
         self.format = format; self.version = version; self.exportedAt = exportedAt
         self.selectedDate = selectedDate; self.days = days
-        self.journal = journal; self.activities = activities; self.whoopAccountUserID = whoopAccountUserID; self.nutrition = nutrition; self.profile = profile
+        self.journal = journal; self.activities = activities; self.nutrition = nutrition; self.profile = profile
     }
 }
 
@@ -78,7 +77,6 @@ public enum LocalBackupCodec {
         guard backup.format == "WHOOP_LOCAL_BACKUP" else { throw LocalBackupError.wrongFormat }
         guard backup.version == 1 else { throw LocalBackupError.unsupportedVersion(backup.version) }
         if let profile = backup.profile { _ = try profile.validated() }
-        if let userID = backup.whoopAccountUserID, userID <= 0 { throw LocalBackupError.invalid("The saved WHOOP account identity is invalid.") }
         guard validDate(backup.exportedAt), validDate(backup.selectedDate) else {
             throw LocalBackupError.invalid("Backup dates must be finite dates in years 0001–9999.")
         }
@@ -115,14 +113,16 @@ public enum LocalBackupCodec {
                   (0...100_000).contains(day.energyKcal) else {
                 throw LocalBackupError.invalid("A daily metric is outside its supported range.")
             }
+            do { try day.tracker?.validate() }
+            catch { throw LocalBackupError.invalid(error.localizedDescription) }
             try count(day.heartRates.count)
             var timestamps = Set<Date>()
             for sample in day.heartRates {
                 guard validDate(sample.timestamp), sample.bpm.isFinite,
                       sample.bpm > 0, sample.bpm <= 300,
-                      DayCalendar.start(of: sample.timestamp) == day.date,
+                      DashboardDatePolicy.covers(day.date, sample.timestamp),
                       timestamps.insert(sample.timestamp).inserted else {
-                    throw LocalBackupError.invalid("Heart rates must be unique by timestamp, between 0 and 300 bpm, and belong to their entry's UTC day.")
+                    throw LocalBackupError.invalid("Heart rates must be unique by timestamp, between 0 and 300 bpm, and belong to their entry's day.")
                 }
             }
         }

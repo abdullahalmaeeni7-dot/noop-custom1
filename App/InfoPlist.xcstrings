@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WHOOP can read a nearby heart-rate sensor when you choose to connect."
+            "value": "Connects to your WHOOP tracker to read your heart rate and sync the data it recorded, also while the app is in the background."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكن لـ WHOOP قراءة مستشعر نبض قريب عندما تختار الاتصال."
+            "value": "للاتصال بجهاز WHOOP لقراءة نبضك ومزامنة البيانات التي سجّلها، حتى عندما يكون التطبيق في الخلفية."
           }
         }
       }
@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photograph a meal for nutrition estimates, or record your workout with live measurements, when you choose to open the camera."
+            "value": "Record a photo or workout video with your live measurements when you choose to open the camera."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصوير وجبة لتقدير التغذية أو تسجيل تمرين مع قياساتك المباشرة عندما تختار فتح الكاميرا."
+            "value": "لالتقاط صورة أو فيديو تمرين مع قياساتك المباشرة عندما تختار فتح الكاميرا."
           }
         }
       }

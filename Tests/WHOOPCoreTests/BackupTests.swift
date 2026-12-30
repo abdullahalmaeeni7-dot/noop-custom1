@@ -3,15 +3,11 @@ import XCTest
 @testable import WHOOPCore
 
 final class BackupTests: XCTestCase {
-    func testAccountIdentityRoundtripAndLegacyAbsence() throws {
-        let backup = LocalBackup(selectedDate: Date(timeIntervalSince1970: 1_700_000_000), days: [], journal: [], activities: [], whoopAccountUserID: 12345)
-        let encoded = try LocalBackupCodec.encode(backup)
-        XCTAssertEqual(try LocalBackupCodec.decode(encoded).whoopAccountUserID, 12345)
-        var legacy = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
-        legacy.removeValue(forKey: "whoopAccountUserID")
-        XCTAssertNil(try LocalBackupCodec.decode(JSONSerialization.data(withJSONObject: legacy)).whoopAccountUserID)
-        var invalid = backup; invalid.whoopAccountUserID = -1
-        XCTAssertThrowsError(try LocalBackupCodec.encode(invalid))
+    func testBackupsFromEarlierVersionsStillOpen() throws {
+        let backup = LocalBackup(selectedDate: Date(timeIntervalSince1970: 1_700_000_000), days: [], journal: [], activities: [])
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: LocalBackupCodec.encode(backup)) as? [String: Any])
+        legacy["whoopAccountUserID"] = 12345
+        XCTAssertEqual(try LocalBackupCodec.decode(JSONSerialization.data(withJSONObject: legacy)).days, [])
     }
 
     private let date = DayCalendar.start(of: Date(timeIntervalSince1970: 1_793_491_200))
@@ -113,8 +109,15 @@ final class BackupTests: XCTestCase {
         value = fixture()
         value.days[0].heartRates.append(.init(timestamp: value.days[0].heartRates[0].timestamp, bpm: 100))
         try assertRejected(value)
-        value = fixture(); value.days[0].heartRates[0].timestamp = date.addingTimeInterval(86_400)
-        try assertRejected(value)
+        for hours in [-14.01, 36] {
+            value = fixture(); value.days[0].heartRates[0].timestamp = date.addingTimeInterval(hours * 3_600)
+            try assertRejected(value)
+        }
+        // Midnight to midnight in UTC+4 starts four hours before the UTC day.
+        for hours in [-4.0, 19.99] {
+            value = fixture(); value.days[0].heartRates[0].timestamp = date.addingTimeInterval(hours * 3_600)
+            XCTAssertNoThrow(try LocalBackupCodec.encode(value))
+        }
         for rate in [0.0, -1, 300.01] {
             value = fixture(); value.days[0].heartRates[0].bpm = rate; try assertRejected(value)
         }

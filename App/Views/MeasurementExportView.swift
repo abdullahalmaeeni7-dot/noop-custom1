@@ -2,9 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WHOOPCore
 
-/// Reuses the persisted AppStore. Home screenshot fixtures never enter this view.
 struct MeasurementExportView: View {
     @EnvironmentObject private var store: AppStore
+    @EnvironmentObject private var tracker: DeviceModel
     @Environment(\.dismiss) private var dismiss
     @State private var customRange = false
     @State private var start = DashboardDatePolicy.today()
@@ -50,7 +50,7 @@ struct MeasurementExportView: View {
                         Label(savedMessage, systemImage: "checkmark.circle.fill").foregroundStyle(PulseColor.mint)
                             .accessibilityIdentifier("exportSuccess")
                     }
-                    Text(L10n.text("JSON contains your personalized profile, calculated highlights, daily measurements and saved heart-rate samples. Profile-only export works after you personalize. Activities, journal entries, nutrition and credentials are excluded; full backup remains separate."))
+                    Text(L10n.text("JSON contains your profile, highlights and daily measurements. Activities, journal entries and nutrition are not included. Use Save full backup for everything."))
                         .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
                 }.padding(20).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }
@@ -97,7 +97,7 @@ struct MeasurementExportView: View {
                 count(selected.count, label: "DAYS")
                 count(sampleCount, label: "HEART-RATE SAMPLES")
             }
-            Text(L10n.text("Only your saved imports and tracker measurements are exported. Example data is excluded."))
+            Text(L10n.text("Your imported days and your tracker’s measurements."))
                 .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
             if case .failure(let error) = selection {
                 Text(L10n.text(error.localizedDescription)).foregroundStyle(PulseColor.yellow)
@@ -131,7 +131,7 @@ struct MeasurementExportView: View {
                 highlight(values.peakRecovery, title: "Peak Recovery", suffix: "%")
                 highlight(values.peakStrain, title: "Max Strain", suffix: "", digits: 1)
             }
-            Text(L10n.text("Includes HRV/RHR records, max heart rate, longest sleep and consecutive-day streaks from the selected saved dates. No example or future records are used for highlights."))
+            Text(L10n.text("Includes HRV and resting heart rate records, max heart rate, longest sleep and day streaks from the selected dates."))
                 .font(PulseFont.body(12)).foregroundStyle(PulseColor.muted)
         }
     }
@@ -143,7 +143,7 @@ struct MeasurementExportView: View {
     }
     private func canExport(_ format: MeasurementExportFormat) -> Bool {
         let profileOnly = store.profile.isPersonalized && (format == .json || format == .highlightsCSV)
-        return !busy && (!selected.isEmpty || profileOnly) && (format != .heartRateCSV || sampleCount > 0)
+        return !busy && (!selected.isEmpty || profileOnly) && (format != .heartRateCSV || sampleCount > 0 || tracker.totals.heartRates > 0)
     }
 
     private var dates: some View {
@@ -159,7 +159,7 @@ struct MeasurementExportView: View {
                 DatePicker("From", selection: $start, in: ...end, displayedComponents: .date).frame(minHeight: 44)
                 DatePicker("Through", selection: $end, in: start..., displayedComponents: .date).frame(minHeight: 44)
             }
-            Text(L10n.text(customRange ? "Includes both selected dates, grouped by UTC day." : "All saved dates · UTC"))
+            Text(L10n.text(customRange ? "Includes both selected dates." : "All saved dates"))
                 .font(PulseFont.body(13)).foregroundStyle(PulseColor.muted)
         }.disabled(busy)
     }
@@ -170,7 +170,7 @@ struct MeasurementExportView: View {
             exportButton("SAVE JSON", detail: "Profile, highlights, day archive and heart-rate samples. Can be imported back into this app.", format: .json)
             exportButton("SAVE PROFILE & HIGHLIGHTS CSV", detail: "Your chosen profile values and all calculated records/streaks, with units and dates.", format: .highlightsCSV)
             exportButton("SAVE DAILY CSV", detail: "One row per day for a spreadsheet. Heart-rate sample counts, not the individual samples.", format: .dailyCSV)
-            exportButton("SAVE HEART-RATE CSV", detail: "Timestamp and BPM for each saved sample. No trace is reconstructed from daily averages.", format: .heartRateCSV)
+            exportButton("SAVE HEART-RATE CSV", detail: "Time and heart rate, with one reading per minute from your tracker.", format: .heartRateCSV)
             if preparing {
                 HStack(spacing: 12) {
                     ProgressView().tint(PulseColor.sleep)
@@ -216,11 +216,12 @@ struct MeasurementExportView: View {
     private func prepare(_ requestedFormat: MeasurementExportFormat) {
         guard !busy else { return }
         preparing = true; savedMessage = nil
-        let snapshot = store.days, selectedRange = range
+        let saved = store.days, selectedRange = range
         let personal = store.profile
         let exportDate = Date()
         work = Task { @MainActor in
             defer { preparing = false; work = nil }
+            let snapshot = requestedFormat == .heartRateCSV ? await addingTrackerHeartRates(to: saved, in: selectedRange) : saved
             let worker = Task.detached(priority: .userInitiated) {
                 try MeasurementExport.make(days: snapshot, format: requestedFormat, range: selectedRange, profile: personal, asOf: exportDate)
             }
@@ -232,6 +233,23 @@ struct MeasurementExportView: View {
                 format = requestedFormat; exporting = true
             } catch { report(error) }
         }
+    }
+
+    /// The tracker's readings live in their own database, so they are added only to the heart-rate file.
+    private func addingTrackerHeartRates(to saved: [DailySnapshot], in range: ClosedRange<Date>?) async -> [DailySnapshot] {
+        let start = range.flatMap { DeviceModel.localDay($0.lowerBound)?.start } ?? tracker.totals.oldest
+        let end = range.flatMap { DeviceModel.localDay($0.upperBound)?.end } ?? tracker.totals.newest?.addingTimeInterval(60)
+        guard let start, let end else { return saved }
+        let readings = await tracker.heartRates(from: start, to: end)
+        let byDay = Dictionary(grouping: readings) { DashboardDatePolicy.today(now: $0.timestamp) }
+        var days = saved.reduce(into: [Date: DailySnapshot]()) { $0[DayCalendar.start(of: $1.date)] = $1 }
+        for (date, measured) in byDay {
+            var day = days[date] ?? .empty(on: date)
+            let known = Set(day.heartRates.map(\.timestamp))
+            day.heartRates = (day.heartRates + measured.filter { !known.contains($0.timestamp) }).sorted { $0.timestamp < $1.timestamp }
+            days[date] = day
+        }
+        return days.values.sorted { $0.date < $1.date }
     }
 
     private func report(_ error: Error) {

@@ -98,7 +98,7 @@ final class MeasurementExportTests: XCTestCase {
 
     func testOutOfDayHeartRateSamplesFail() throws {
         var invalid = try day()
-        invalid.heartRates = [.init(timestamp: invalid.date.addingTimeInterval(86_400), bpm: 98)]
+        invalid.heartRates = [.init(timestamp: invalid.date.addingTimeInterval(36 * 3_600), bpm: 98)]
         XCTAssertThrowsError(try MeasurementExport.make(days: [invalid], format: .heartRateCSV))
     }
 

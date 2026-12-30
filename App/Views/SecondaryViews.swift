@@ -1,89 +1,6 @@
 import SwiftUI
 import WHOOPCore
 
-struct CommunityView: View {
-    @EnvironmentObject private var store: AppStore
-    let openActivity: () -> Void
-    let importData: () -> Void
-    var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text(L10n.text("Build Your Community")).font(WFont.body(26).weight(.semibold))
-            Text(L10n.text("Better, together.")).font(WFont.body(16)).foregroundStyle(WColor.muted)
-            WCard {
-                VStack(alignment: .leading, spacing: 18) {
-                    Image(systemName: "person.2.circle").font(.system(size: 52, weight: .ultraLight)).foregroundStyle(WColor.blue)
-                    Text(L10n.text("YOUR TRAINING\nSTARTS HERE.")).font(WFont.number(31, bold: true))
-                    Text(L10n.text("This local edition does not connect to WHOOP teams, followers or leaderboards. Your own activity log stays available below."))
-                        .font(WFont.body(16)).foregroundStyle(WColor.muted)
-                    Button(L10n.text("LOG AN ACTIVITY"), action: openActivity).buttonStyle(WButton())
-                }
-            }
-            SectionHeading(title: "Your recent sessions", subtitle: "Saved on this iPhone")
-            if store.activities.isEmpty {
-                EmptyCard(symbol: "figure.run", title: "Start your training log", detail: "Add a session to keep a record of your movement.")
-            } else {
-                ForEach(Array(store.activities.sorted { $0.start > $1.start }.prefix(12))) { activity in ActivityRow(activity: activity) }
-            }
-            Button(L10n.text("IMPORT YOUR DAY DATA"), action: importData).buttonStyle(WButton(filled: false))
-        }
-    }
-}
-
-struct ProfileView: View {
-    @EnvironmentObject private var store: AppStore
-    let openJournal: () -> Void
-    let openDevice: () -> Void
-    let exportData: () -> Void
-    @State private var personalizing = false
-    var body: some View {
-        VStack(spacing: 24) {
-            HStack { Text(L10n.text("YOUR PROFILE")).font(WFont.number(35, bold: true)); Spacer() }
-            VStack(spacing: 13) {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 84, weight: .ultraLight)).foregroundStyle(WColor.elevated)
-                    .overlay(Image(systemName: "person.crop.circle").font(.system(size: 84, weight: .ultraLight)).foregroundStyle(WColor.muted))
-                Text(L10n.text("YOUR PERSONAL RECORD")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 1.2)
-                SourceBadge(source: store.selectedDay.source, isEmpty: !selectedDayExists(in: store))
-                if !store.profile.displayName.isEmpty { Text(store.profile.displayName).font(WFont.number(25, bold: true)) }
-                Button(L10n.text("PERSONALIZE PROFILE & VIEW HIGHLIGHTS")) { personalizing = true }.buttonStyle(WButton(filled: false))
-            }.padding(.vertical, 10)
-            HStack(spacing: 12) {
-                MiniMetric(title: "DAYS", value: store.days.count.formatted(), unit: "saved", symbol: "calendar", color: WColor.blue)
-                MiniMetric(title: "ACTIVITIES", value: store.activities.count.formatted(), unit: "logged", symbol: "figure.run", color: WColor.green)
-            }
-            WCard {
-                VStack(spacing: 0) {
-                    ProfileActionRow(title: "Device connection", subtitle: "Find nearby devices", symbol: "sensor.tag.radiowaves.forward", action: openDevice)
-                    Divider()
-                    ProfileActionRow(title: "Daily journal", subtitle: "Your habits and reflections", symbol: "book.closed", action: openJournal)
-                    Divider()
-                    ProfileActionRow(title: "Export day data", subtitle: "Save a copy in Files", symbol: "square.and.arrow.up", action: exportData)
-                }
-            }
-            Text(L10n.text("Your journal and activity log are stored on this iPhone. Day-data exports include measurements and supplied scores, not your journal notes."))
-                .font(WFont.body(14)).foregroundStyle(WColor.muted).multilineTextAlignment(.center)
-        }.fullScreenCover(isPresented: $personalizing) { WHOOPProfileView(fallbackName: "Your Profile", fallbackInitials: "YOU") }
-    }
-}
-
-private struct ProfileActionRow: View {
-    let title: String
-    let subtitle: String
-    let symbol: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 13) {
-                Image(systemName: symbol).foregroundStyle(WColor.muted).frame(width: 25)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.text(title)).font(WFont.body(16)).foregroundStyle(.white)
-                    Text(L10n.text(subtitle)).font(WFont.body(13)).foregroundStyle(WColor.muted)
-                }
-                Spacer(); Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(WColor.muted)
-            }.padding(.vertical, 16)
-        }.buttonStyle(.plain)
-    }
-}
-
 struct MenuView: View {
     @EnvironmentObject private var store: AppStore
     let openDevice: () -> Void
@@ -91,21 +8,16 @@ struct MenuView: View {
     let exportData: () -> Void
     let openDataHelp: () -> Void
     let openAbout: () -> Void
-    let openReference: () -> Void
-    let showExamples: () -> Void
     let clearData: () -> Void
     let openWorkout: () -> Void
     let openActivities: () -> Void
     let exportBackup: () -> Void
     let restoreBackup: () -> Void
     let openLive: () -> Void
-    let openTier: () -> Void
     let openHealth: () -> Void
-    let openCommunity: () -> Void
+    let openAppleHealth: () -> Void
     let openProfile: () -> Void
     let openJournal: () -> Void
-    @State private var confirmExamples = false
-    @State private var referenceHome = false
     @State private var showingSetup = false
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -113,11 +25,7 @@ struct MenuView: View {
             SectionHeading(title: "Your WHOOP")
             WCard {
                 VStack(spacing: 0) {
-                    MenuActionRow(title: "Nutrition", symbol: "fork.knife") { store.tab = .nutrition }
-                    Divider()
-                    MenuActionRow(title: "Welcome & tracker setup", symbol: "sparkles") { showingSetup = true }
-                    Divider()
-                    MenuActionRow(title: "Membership", symbol: "square.stack.3d.up", action: openTier)
+                    MenuActionRow(title: "Device connection", symbol: "sensor.tag.radiowaves.forward", action: openDevice)
                     Divider()
                     MenuActionRow(title: "Live camera & photo overlays", symbol: "camera", action: openLive).accessibilityIdentifier("openLiveCamera")
                     Divider()
@@ -125,19 +33,13 @@ struct MenuView: View {
                     Divider()
                     MenuActionRow(title: "Health Monitor", symbol: "heart.text.square", action: openHealth)
                     Divider()
-                    MenuActionRow(title: "Community", symbol: "person.2", action: openCommunity)
-                    Divider()
-                    MenuActionRow(title: "Profile", symbol: "person.crop.circle", action: openProfile)
+                    MenuActionRow(title: "Apple Health", symbol: "heart", action: openAppleHealth)
                     Divider()
                     MenuActionRow(title: "Journal", symbol: "book.closed", action: openJournal)
-                    Divider()
-                    MenuActionRow(title: "Device connection", symbol: "sensor.tag.radiowaves.forward", action: openDevice)
                     Divider()
                     MenuActionRow(title: "Record a workout", symbol: "record.circle", action: openWorkout)
                     Divider()
                     MenuActionRow(title: "Your activities", symbol: "figure.run", action: openActivities)
-                    Divider()
-                    MenuActionRow(title: "Strain reference", symbol: "waveform.path.ecg", action: openReference)
                 }
             }
             SectionHeading(title: "Your data")
@@ -154,12 +56,10 @@ struct MenuView: View {
                     MenuActionRow(title: "File formats", symbol: "doc.text", action: openDataHelp)
                 }
             }
-            SectionHeading(title: "Explore")
+            SectionHeading(title: "About")
             WCard {
                 VStack(spacing: 0) {
-                    MenuActionRow(title: "Show example week", symbol: "sparkles") { confirmExamples = true }
-                    Divider()
-                    MenuActionRow(title: "Screenshot layout preview", symbol: "rectangle.on.rectangle") { referenceHome = true }
+                    MenuActionRow(title: "Welcome & tracker setup", symbol: "sparkles") { showingSetup = true }
                     Divider()
                     MenuActionRow(title: "About this edition", symbol: "info.circle", action: openAbout)
                 }
@@ -170,10 +70,6 @@ struct MenuView: View {
             Text(L10n.text("\(store.days.count) saved days · \(store.activities.count) logged activities"))
                 .font(WFont.body(12)).foregroundStyle(WColor.muted).frame(maxWidth: .infinity).padding(.top, 6)
         }
-        .confirmationDialog(L10n.text("Replace local data with an example week?"), isPresented: $confirmExamples, titleVisibility: .visible) {
-            Button(L10n.text("Replace with examples"), role: .destructive) { showExamples() }
-        } message: { Text(L10n.text("This replaces imported days, journal entries and logged activities on this iPhone. Save a full backup first if you want to keep a copy, including journal entries and activities. Example scores are labelled throughout the app.")) }
-        .sheet(isPresented: $referenceHome) { PulseHomeView().presentationDragIndicator(.visible) }
         .sheet(isPresented: $showingSetup) { SetupGuideView() }
     }
 }
@@ -201,9 +97,9 @@ struct DataHelpView: View {
                 SectionHeading(title: "Import a WHOOP export ZIP")
                 WCard {
                     Text(L10n.text("CHOOSE THE ORIGINAL ZIP")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.8)
-                    Text(L10n.text("Select the ZIP downloaded from WHOOP, or its individual CSV files. Cycle, primary-sleep and workout records are read on this iPhone. You do not need to unzip it or configure a secure bridge."))
+                    Text(L10n.text("Select the ZIP downloaded from WHOOP, or its individual CSV files. Cycle, primary-sleep and workout records are read on this iPhone. You do not need to unzip it."))
                         .font(WFont.body(15)).foregroundStyle(WColor.muted).padding(.top, 8)
-                    Text(L10n.text("Timestamps use the CSV timezone and are grouped by UTC day. Journal answers are not applied by this measurement import. Average and maximum heart rates are not converted into a continuous heart-rate trace."))
+                    Text(L10n.text("Each night belongs to the day you woke up, in the time zone of the file. Journal answers are not imported."))
                         .font(WFont.body(14)).foregroundStyle(WColor.muted).padding(.top, 8)
                 }
                 SectionHeading(title: "Import a day archive")
@@ -238,105 +134,38 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 24) {
                 WhoopWordmark().frame(width: 145, height: 28).padding(.vertical, 14)
                 Text(L10n.text("YOUR DATA.\nA CLOSER LOOK.")).font(WFont.number(36, bold: true))
-                Text(L10n.text("A local iPhone reconstruction using WHOOP branding and recovered Android client findings. It is not the official WHOOP app and is not affiliated with WHOOP."))
+                Text(L10n.text("A personal iPhone app that works with your own WHOOP strap. It is not the official WHOOP app and is not affiliated with WHOOP."))
                     .font(WFont.body(16)).foregroundStyle(WColor.muted)
                 WCard {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L10n.text("WHAT YOU CAN DO")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.7)
-                        Text(L10n.text("Import measurements from files, inspect charts, keep a journal, record workouts, manage activities, save full backups and receive compatible Bluetooth heart-rate data."))
+                        Text(L10n.text("Sync your strap over Bluetooth, see your sleep, recovery and strain, record workouts, keep a journal, log food, and import or export your data."))
                             .font(WFont.body(15)).foregroundStyle(WColor.muted)
                     }
                 }
                 WCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(L10n.text("WHAT STAYS SEPARATE")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.7)
-                        Text(L10n.text("Account sync uses a separately configured OAuth bridge to import WHOOP-provided scores. This app does not independently calculate daily Recovery or sleep scores, trim strap history, or provide WHOOP teams and coaching services. The strain reference is a controlled example, not a replacement for your daily score."))
+                        Text(L10n.text("HOW SCORES ARE MADE")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.7)
+                        Text(L10n.text("Scores are calculated on this iPhone from your strap’s readings, so they can differ from the official app. They are not medical measurements. Scores you import from a WHOOP export are kept as they were recorded."))
                             .font(WFont.body(15)).foregroundStyle(WColor.muted)
                     }
                 }
-                Text(L10n.text("No WHOOP account or password is required. Your locally saved data is not uploaded to WHOOP by this app."))
-                    .font(WFont.body(14)).foregroundStyle(WColor.muted)
-            }
-        }
-    }
-}
-
-struct ReferenceStrainView: View {
-    @State private var resting = 55.0
-    @State private var maximum = 190.0
-    @State private var training = 145.0
-    @State private var minutes = 30.0
-    @State private var result: Double?
-    @State private var raw: Double?
-    @State private var error: String?
-    var body: some View {
-        SheetScaffold(title: "STRAIN REFERENCE") {
-            VStack(alignment: .leading, spacing: 24) {
-                Text(L10n.text("EXPLORE THE\nSTRAIN SCALE.")).font(WFont.number(35, bold: true))
-                Text(L10n.text("A constant heart-rate example using a recovered local calculation. This does not replace your daily score."))
-                    .font(WFont.body(16)).foregroundStyle(WColor.muted)
                 WCard {
-                    VStack(spacing: 22) {
-                        ReferenceSlider(title: "Resting heart rate", value: $resting, range: 30...110, unit: "BPM")
-                        ReferenceSlider(title: "Maximum heart rate", value: $maximum, range: 120...230, unit: "BPM")
-                        ReferenceSlider(title: "Training heart rate", value: $training, range: 30...230, unit: "BPM")
-                        ReferenceSlider(title: "Duration", value: $minutes, range: 1...180, unit: "MIN")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(L10n.text("BUILT WITH NOOP")).font(WFont.label(12)).tracking(AppLanguage.isArabic ? 0 : 0.7)
+                        Text(L10n.text("The strap connection, sync and scoring come from the open NOOP project, used under the PolyForm Noncommercial License 1.0.0. This app is for personal, non-commercial use."))
+                            .font(WFont.body(15)).foregroundStyle(WColor.muted)
+                        Text("Required Notice: Copyright 2026 NoopApp").font(WFont.body(12)).foregroundStyle(WColor.muted)
                     }
                 }
-                Button(L10n.text("CALCULATE EXAMPLE"), action: calculate).buttonStyle(WButton())
-                if let error { Text(L10n.text(error)).font(WFont.body(14)).foregroundStyle(WColor.yellow).accessibilityLabel(L10n.text("Calculation error, \(error)")) }
-                if let result {
-                    WCard {
-                        VStack(spacing: 8) {
-                            Text(L10n.text("REFERENCE RESULT")).font(WFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 1.1).foregroundStyle(WColor.blue)
-                            Text(L10n.text(decimalText(result))).font(WFont.number(64, bold: true))
-                            Text(L10n.text("OUT OF 21")).font(WFont.label(10)).tracking(AppLanguage.isArabic ? 0 : 1).foregroundStyle(WColor.muted)
-                            if let raw { Text(L10n.text("Raw contribution \(raw.formatted(.number.locale(AppLanguage.current.locale).precision(.fractionLength(8))))")).font(WFont.body(12)).foregroundStyle(WColor.muted).padding(.top, 7) }
-                            Text(L10n.text("Scenario only · not saved as your daily strain")).font(WFont.body(13)).foregroundStyle(WColor.muted).padding(.top, 7)
-                        }.frame(maxWidth: .infinity).padding(.vertical, 10)
-                    }
-                }
-                Text(L10n.text("The scenario uses one constant sample per second and supplied resting and maximum heart rates. It does not estimate sleep, Recovery or strength-training strain."))
+                Text(L10n.text("No WHOOP account or password is needed. Your data stays on this iPhone."))
                     .font(WFont.body(14)).foregroundStyle(WColor.muted)
             }
         }
-        .onChange(of: [resting, maximum, training, minutes]) { _, _ in
-            result = nil; raw = nil; error = nil
-        }
-    }
-    private func calculate() {
-        error = nil; result = nil; raw = nil
-        guard resting < maximum else { error = "Maximum heart rate must be greater than resting heart rate."; return }
-        guard training <= maximum else { error = "Set maximum heart rate at or above the training heart rate for this scenario."; return }
-        let count = max(60, min(10_800, Int(minutes) * 60))
-        let samples = (0..<count).map { HeartRateSample(timestamp: Date(timeIntervalSince1970: Double($0)), bpm: training) }
-        do {
-            let value = try StrainCalculator.rawContribution(smoothedSamples: samples, restingHeartRate: resting, maximumHeartRate: maximum, terminalTimestampMilliseconds: Int64(count * 1000))
-            raw = value; result = try StrainCalculator.scaledScore(raw: value)
-        } catch { self.error = error.localizedDescription }
     }
 }
 
-private struct ReferenceSlider: View {
-    let title: String
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    let unit: String
-    var body: some View {
-        VStack(spacing: 10) {
-            HStack {
-                Text(L10n.text(title)).font(WFont.body(15))
-                Spacer()
-                Text("\(Int(value))").font(WFont.number(24, bold: true))
-                Text(L10n.text(unit)).font(WFont.label(9)).foregroundStyle(WColor.muted)
-            }
-            Slider(value: $value, in: range, step: 1).tint(WColor.blue).accessibilityLabel(L10n.text(title))
-        }
-    }
-}
-
-
-/// The preference is shared by onboarding, all app screens and AI response language.
+/// The preference is shared by onboarding and all app screens.
 struct LanguagePicker: View {
     @AppStorage(AppLanguage.preferenceKey) private var choice = AppLanguage.system.rawValue
     var compact = false

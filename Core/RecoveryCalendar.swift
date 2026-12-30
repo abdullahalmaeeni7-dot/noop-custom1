@@ -17,6 +17,12 @@ public enum DashboardDatePolicy {
         return DayCalendar.start(of: now.addingTimeInterval(offset))
     }
 
+    /// Whether an instant can fall on this civil day somewhere on Earth: 14 hours ahead of UTC to 12 behind.
+    public static func covers(_ archiveDate: Date, _ instant: Date) -> Bool {
+        let offset = instant.timeIntervalSince(DayCalendar.start(of: archiveDate))
+        return offset >= -14 * 3_600 && offset < 36 * 3_600
+    }
+
     public static func isToday(_ archiveDate: Date, now: Date = Date(), timeZone: TimeZone = .autoupdatingCurrent) -> Bool {
         DayCalendar.start(of: archiveDate) == today(now: now, timeZone: timeZone)
     }

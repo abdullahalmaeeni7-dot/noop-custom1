@@ -11,21 +11,19 @@ final class TrackerAppDelegate: NSObject, UIApplicationDelegate {
     let tracker = DeviceModel()
     let store = AppStore()
     let recorder = WorkoutRecorder()
-    let dailyTracker = DailyTrackerRecorder()
     let health = HealthDataModel()
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         recorder.bind(tracker)
-        dailyTracker.bind(tracker, to: store, manualRecorder: recorder)
-        tracker.bindHistory(to: store)
-        tracker.reconnectSavedDevice()
+        tracker.bind(to: store, recorder: recorder)
         health.restoreSleepObserver(store: store)
         return true
     }
 
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
         store.retryProtectedRestore()
+        tracker.openStorage()
     }
 }
 
@@ -35,9 +33,7 @@ struct WHOOPApp: App {
     @UIApplicationDelegateAdaptor(TrackerAppDelegate.self) private var tracking
     private var tracker: DeviceModel { tracking.tracker }
     private var store: AppStore { tracking.store }
-    @StateObject private var account = AccountModel()
     private var recorder: WorkoutRecorder { tracking.recorder }
-    private var dailyTracker: DailyTrackerRecorder { tracking.dailyTracker }
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var liveActivity = LiveActivityDriver()
     private var health: HealthDataModel { tracking.health }
@@ -46,16 +42,18 @@ struct WHOOPApp: App {
     @AppStorage(AppLanguage.preferenceKey) private var languageChoice = AppLanguage.system.rawValue
     var body: some Scene {
         WindowGroup {
-            AppLaunchView(launchAnimationFinished: $launchAnimationFinished).environmentObject(tracker).environmentObject(store).environmentObject(account)
-                .environmentObject(recorder).environmentObject(dailyTracker).environmentObject(liveActivity)
+            AppLaunchView(launchAnimationFinished: $launchAnimationFinished).environmentObject(tracker).environmentObject(store)
+                .environmentObject(recorder).environmentObject(liveActivity)
                 .environmentObject(health).environmentObject(nutrition)
                 .task { liveActivity.bind(recorder) }
-                .onChange(of: scenePhase) { _, phase in
-                    if phase != .active { dailyTracker.flush() } else { store.refreshCurrentDay(); store.refreshTrackerAnalysis(); tracker.reconnectSavedDevice(); tracker.syncStoredReadingsIfDue() }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .active { store.refreshCurrentDay() }
+                    // `.inactive` is a passing call or the app switcher; only the background ends live readings.
+                    if phase != .inactive { tracker.setActive(phase == .active) }
                 }
-                .modifier(AutomaticHealthSync(tracker: tracker, store: store, health: health, account: account))
+                .modifier(AutomaticHealthSync(store: store, health: health))
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in store.refreshCurrentDay() }
-                .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { date in store.refreshCurrentDay(now: date); tracker.syncStoredReadingsIfDue() }
+                .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { date in store.refreshCurrentDay(now: date); tracker.minutePassed() }
                 .environment(\.locale, AppLanguage.current.locale)
                 .environment(\.layoutDirection, AppLanguage.isArabic ? .rightToLeft : .leftToRight)
                 .id(languageChoice)
@@ -67,26 +65,20 @@ struct WHOOPApp: App {
 /// Observe readiness directly: a restored Bluetooth/HealthKit launch can load
 /// the store before or after the first active scene appears.
 private struct AutomaticHealthSync: ViewModifier {
-    @ObservedObject var tracker: DeviceModel
     @ObservedObject var store: AppStore
     @ObservedObject var health: HealthDataModel
-    @ObservedObject var account: AccountModel
     @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         let ready = phase == .active && !store.isLoadingSavedData && !store.isImporting
         return content
-            .task(id: ready) { if ready { await tracker.restoreArchivedMeasurements() } }
             .task(id: ready && health.automaticSleepEnabled) {
                 if ready && health.automaticSleepEnabled { await health.resumeSleepSync(store: store) }
-            }
-            .task(id: ready && account.isLinked && account.automaticSyncEnabled) {
-                if ready && account.isLinked && account.automaticSyncEnabled { await account.refreshLinkedAccount(store: store) }
             }
     }
 }
 
-/// Setup is remembered on this iPhone; reference screenshots are never the launch route.
+/// Setup is remembered on this iPhone.
 struct AppLaunchView: View {
     @Binding var launchAnimationFinished: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -253,18 +245,18 @@ private struct FirstRunView: View {
             Text(L10n.text("Your tracker stays connected while you sync, import and export."))
                 .foregroundStyle(PulseColor.muted)
             TrackerSyncPanel()
-            Text(L10n.text("ADD YOUR WHOOP SCORES")).font(PulseFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 1)
-            Text(L10n.text("Import a ZIP, CSV or JSON file to add your recorded measurements."))
+            Text(L10n.text("ADD YOUR WHOOP HISTORY")).font(PulseFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 1)
+            Text(L10n.text("Optional. If you have a WHOOP data export, import it to see your past days and start Recovery sooner."))
                 .font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
             dataSource("Import", symbol: "square.and.arrow.down", detail: "Choose the downloaded ZIP, CSV or app JSON export.") { importing = true }
             dataSource("Export", symbol: "square.and.arrow.up", detail: "Save your profile, highlights and measurements to Files.") { sheet = .export }
 
             if let importedSummary { Text(L10n.text(importedSummary)).font(PulseFont.body(14)).foregroundStyle(PulseColor.mint) }
-            let count = store.days.filter { $0.source != .example }.count
+            let count = store.days.count
             if count > 0 {
                 Label(L10n.text("\(count) saved days ready for your dashboard"), systemImage: "checkmark.circle.fill").foregroundStyle(PulseColor.mint)
             } else {
-                Text(L10n.text("No measurements yet. Home will help you connect and start recording; no sample scores will be shown as yours.")).font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
+                Text(L10n.text("No measurements yet. Sleep and Strain appear after your tracker syncs. Recovery needs four nights.")).font(PulseFont.body(14)).foregroundStyle(PulseColor.muted)
             }
             if store.isImporting { ProgressView(L10n.text("Saving your measurements…")).tint(PulseColor.load).frame(minHeight: 44) }
         }
@@ -277,7 +269,7 @@ private struct FirstRunView: View {
                     Capsule().fill(item == step ? PulseColor.text : PulseColor.muted.opacity(0.25)).frame(width: item == step ? 24 : 7, height: 6)
                 }
             }.accessibilityElement(children: .ignore).accessibilityLabel(L10n.text("Setup step \(step.rawValue + 1) of 4"))
-            Button(L10n.text(buttonTitle), action: advance).buttonStyle(WButton()).disabled(store.isImporting || tracker.isConnecting || tracker.isDownloadingHistory || (step == .profile && !draft.hasRequiredDetails))
+            Button(L10n.text(buttonTitle), action: advance).buttonStyle(WButton()).disabled(store.isImporting || tracker.isConnecting || (step == .profile && !draft.hasRequiredDetails))
                 .accessibilityIdentifier("setupContinue")
         }.padding(24).frame(maxWidth: 560).frame(maxWidth: .infinity)
             .background(AppGlassSurface(shape: RoundedRectangle(cornerRadius: 28, style: .continuous), solid: PulseColor.background))
@@ -309,12 +301,6 @@ private struct FirstRunView: View {
         tracker.stop(); error = nil
         savedStep = next.rawValue
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { step = next }
-    }
-    private func feature(_ title: String, symbol: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).foregroundStyle(PulseColor.load).frame(width: 28)
-            VStack(alignment: .leading, spacing: 5) { Text(L10n.text(title)).font(PulseFont.body(18).weight(.semibold)); Text(L10n.text(detail)).font(PulseFont.body(14)).foregroundStyle(PulseColor.muted) }
-        }.padding(.vertical, 4)
     }
     private func dataSource(_ title: String, symbol: String, detail: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

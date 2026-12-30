@@ -80,17 +80,16 @@ struct SectionHeading: View {
 }
 
 struct SourceBadge: View {
-    let source: DataSource
+    let day: DailySnapshot
     var isEmpty = false
-    private var label: String { isEmpty ? "NO DAY DATA" : (source == .example ? "EXAMPLE DAY" : "IMPORTED DATA") }
-    private var symbol: String { isEmpty ? "calendar.badge.exclamationmark" : (source == .example ? "sparkles" : "arrow.down.doc") }
-    private var color: Color { isEmpty ? WColor.muted : (source == .example ? WColor.yellow : WColor.blue) }
+    private var label: String { isEmpty ? "NO DAY DATA" : (day.tracker != nil ? "FROM YOUR TRACKER" : "IMPORTED DATA") }
+    private var symbol: String { isEmpty ? "calendar.badge.exclamationmark" : (day.tracker != nil ? "sensor.tag.radiowaves.forward" : "arrow.down.doc") }
+    private var color: Color { isEmpty ? WColor.muted : WColor.blue }
     var body: some View {
         Label(L10n.text(label), systemImage: symbol)
             .font(WFont.label(10)).tracking(AppLanguage.isArabic ? 0 : 0.8).foregroundStyle(color)
             .padding(.horizontal, 9).padding(.vertical, 6)
             .background(color.opacity(0.09), in: Capsule())
-            .accessibilityLabel(isEmpty ? "No saved measurements for this day" : (source == .example ? "Example data, not your measurements" : "Imported measurements"))
     }
 }
 
@@ -134,11 +133,6 @@ func decimalText(_ value: Double?, places: Int = 1) -> String {
     return value.formatted(.number.locale(AppLanguage.current.locale).precision(.fractionLength(places)))
 }
 
-enum WhoopScoreDisplay {
-    static let estimatePreferenceKey = "whoop.showLocalStrainEstimates.v1"
-    static var allowsLocalEstimates: Bool { true }
-}
-
 enum ScoreMetric: String, CaseIterable, Identifiable {
     case sleep, recovery, strain
     var id: String { rawValue }
@@ -153,7 +147,7 @@ enum ScoreMetric: String, CaseIterable, Identifiable {
         switch self {
         case .sleep: return day.sleepPerformance.map(Double.init)
         case .recovery: return day.recovery.map(Double.init)
-        case .strain: return day.displayedStrain
+        case .strain: return day.strain
         }
     }
     func text(_ day: DailySnapshot) -> String {
@@ -165,9 +159,9 @@ enum ScoreMetric: String, CaseIterable, Identifiable {
     }
     var description: String {
         switch self {
-        case .sleep: return "Sleep performance compares sleep achieved with sleep needed. This view displays the score supplied in your day data."
-        case .recovery: return "Recovery brings your readiness into focus. This view displays the supplied score alongside resting heart rate and heart rate variability."
-        case .strain: return "Strain is shown on a 0–21 scale. An imported WHOOP score takes priority. Otherwise, the local estimate counts received heart-rate intervals only and may differ from WHOOP."
+        case .sleep: return "Sleep performance compares the sleep you got with the sleep you needed."
+        case .recovery: return "Recovery compares last night’s heart rate variability, resting heart rate, breathing and sleep with your own baseline."
+        case .strain: return "Strain measures how hard your heart worked during the day, on a 0–21 scale."
         }
     }
 }
@@ -203,7 +197,7 @@ struct ScoreRing: View {
         .frame(width: large ? 270 : nil, height: large ? 270 : nil)
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(metric.title), \(metric.text(day))\(day.source == .example ? ", example data" : "")")
+        .accessibilityLabel("\(metric.title), \(metric.text(day))")
     }
     private var number: String {
         if metric == .sleep, day.sleepPerformance == nil, day.displayedSleepMinutes > 0 { return clockDuration(day.displayedSleepMinutes) }
@@ -236,6 +230,18 @@ func utcDateText(_ date: Date, style: Date.FormatStyle) -> String {
     date.formatted(utcDateFormat(style))
 }
 
+/// Clock times are shown where the wearer is. Only day names use the archive's UTC dates.
+func localTimeFormat(_ style: Date.FormatStyle) -> Date.FormatStyle {
+    var format = style
+    format.locale = AppLanguage.current.locale
+    format.timeZone = .autoupdatingCurrent
+    return format
+}
+
+func localTimeText(_ date: Date, style: Date.FormatStyle) -> String {
+    date.formatted(localTimeFormat(style))
+}
+
 @MainActor
 func selectedDayExists(in store: AppStore) -> Bool {
     store.days.contains { DayCalendar.utc.isDate($0.date, inSameDayAs: store.selectedDate) }
@@ -247,7 +253,6 @@ struct WhoopNavigationIcon: View {
         switch tab {
         case .home: return "NavigationHome"
         case .health: return "NavigationHealth"
-        case .community: return "NavigationCommunity"
         case .menu: return "NavigationMore"
         default: return nil
         }

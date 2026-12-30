@@ -5,17 +5,17 @@ import WHOOPCore
 
 struct MetricDetailView: View {
     @EnvironmentObject private var store: AppStore
-        @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var tracker: DeviceModel
+    @Environment(\.dismiss) private var dismiss
     let metric: ScoreMetric
     var embedded = false
     @State private var showingInformation = false
-    @State private var showingCoach = false
     @State private var trendDays = 7
     @State private var trendSelection: Date?
     private var day: DailySnapshot { store.selectedDay }
     private var previous: DailySnapshot? { precedingDay(in: store) }
     private var trend: [DailySnapshot] {
-        store.days.filter { $0.source == day.source && $0.date <= day.date && $0.date >= trendStart && metric.value($0) != nil }.sorted { $0.date < $1.date }
+        store.days.filter { $0.date <= day.date && $0.date >= trendStart && metric.value($0) != nil }.sorted { $0.date < $1.date }
     }
     private var trendStart: Date { DayCalendar.utc.date(byAdding: .day, value: -(trendDays - 1), to: day.date)! }
     var body: some View {
@@ -25,26 +25,16 @@ struct MetricDetailView: View {
         }.background { WhoopBackground() }
             .alert(L10n.text("About this score"), isPresented: $showingInformation) {
                 Button(L10n.text("Done"), role: .cancel) { }
-            } message: { Text(L10n.text(metric.description + " A comparison marker shows the previous recorded UTC day when available. Missing fields are not inferred from summary scores.")) }
-            .alert(L10n.text("WHOOP Coach"), isPresented: $showingCoach) {
-                Button(L10n.text("Done"), role: .cancel) { }
-            } message: { Text(L10n.text("WHOOP Coach is not connected in this edition. You can view your recorded measurements and activities here; personalized Coach responses are unavailable.")) }
+            } message: { Text(L10n.text(metric.description + " It is calculated on this iPhone from your tracker’s readings, so it can differ from the official app. A score you imported from WHOOP is always shown as it was recorded.")) }
     }
     private var content: some View {
                 VStack(spacing: 23) {
                     ScoreRing(metric: metric, day: day, large: true,
                               comparisonFraction: previous.flatMap { metric.value($0) == nil ? nil : metric.fraction($0) })
                         .padding(.top, 13).padding(.bottom, 5)
-                    Text(L10n.text(day.source == .example ? "EXAMPLE DATA · NOT PERSONAL MEASUREMENTS" : metric == .strain && day.strainIsLocalEstimate ? "LOCAL STRAIN ESTIMATE" : metric == .sleep && day.estimatedSleepMinutes != nil && day.sleepMinutes == 0 && day.confirmedSleep == nil ? "ESTIMATED SLEEP" : "SAVED MEASUREMENTS"))
-                        .font(WFont.label(7)).tracking(AppLanguage.isArabic ? 0 : 0.9).foregroundStyle(WColor.muted)
-                    if metric == .strain, let recording = day.trackerRecording {
-                        WCard {
-                            Text(L10n.text("Received readings") + ": " + recording.sampleCount.formatted()).font(WFont.body(14))
-                            Text(L10n.text("Counted minutes") + ": " + (recording.observedSeconds / 60).formatted(.number.precision(.fractionLength(1)))).font(WFont.body(14))
-                            Text(L10n.text("Only received heart-rate intervals contribute to the local estimate. Disconnected time and intervals still waiting for smoothing are excluded. Official WHOOP scores take priority when imported.")).font(WFont.body(12)).foregroundStyle(WColor.muted)
-                        }
-                    }
-                    if metric == .sleep, day.source != .example, day.sleepMinutes == 0 || day.confirmedSleep != nil {
+                    SourceBadge(day: day, isEmpty: !selectedDayExists(in: store))
+                    if metric == .recovery, tracker.isCalibrating, day.recovery == nil { WCard { CalibrationProgress() } }
+                    if metric == .sleep, day.sleepMinutes == 0 || day.confirmedSleep != nil {
                         SleepReviewEntry(wakeDay: day.date, compact: false).id(day.date)
                     }
                     if metric == .sleep, let breakdown = day.sleepBreakdown { sleepStages(breakdown) }
@@ -52,7 +42,7 @@ struct MetricDetailView: View {
                         .overlay(alignment: .top) {
                             StatisticsPointer().fill(WColor.card).frame(width: 18, height: 9).offset(y: -8)
                         }.padding(.top, 5)
-                    DetailInsight(text: insight, actionTitle: "LEARN MORE WITH COACH") { showingCoach = true }
+                    DetailInsight(text: insight) { showingInformation = true }
                     if metric == .strain {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(L10n.text("Today’s Activities")).font(WFont.number(24, bold: true))
@@ -67,8 +57,6 @@ struct MetricDetailView: View {
                         SectionHeading(title: "Heart rate")
                         WCard { HeartRateChart(samples: day.heartRates).frame(height: 160) }
                     }
-                    Text(L10n.text(day.source == .example ? "These are illustrative measurements, not readings from your body." : "Unavailable measurements are shown as a dash. Supplied scores are preserved as recorded."))
-                        .font(WFont.body(12)).foregroundStyle(WColor.muted).multilineTextAlignment(.center)
                 }.padding(.horizontal, 17).padding(.bottom, 30).frame(maxWidth: 600).frame(maxWidth: .infinity)
     }
 
@@ -111,9 +99,9 @@ struct MetricDetailView: View {
                     legend("Optimal", color: .mint)
                 }.padding(.top, 10).padding(.bottom, 3)
             } else {
-                ReferenceMetricRow(title: "Heart rate zones 1–3", value: "—", symbol: "heart.text.square")
+                ReferenceMetricRow(title: "Heart rate zones 1–3", value: zoneTime(0..<3), symbol: "heart.text.square")
                 Divider().overlay(WColor.line)
-                ReferenceMetricRow(title: "Heart rate zones 4–5", value: "—", symbol: "heart.text.square")
+                ReferenceMetricRow(title: "Heart rate zones 4–5", value: zoneTime(3..<5), symbol: "heart.text.square")
                 Divider().overlay(WColor.line)
                 ReferenceMetricRow(title: "Strength training time", value: strengthMinutes.map { clockDuration($0) } ?? "—", symbol: "dumbbell")
                 Divider().overlay(WColor.line)
@@ -188,17 +176,22 @@ struct MetricDetailView: View {
         }
     }
     private var insight: String {
-        if metric == .strain, day.strainIsLocalEstimate { return "This local Strain estimate uses received heart-rate intervals and your configured heart-rate limits. It is not an official WHOOP score and does not cover gaps in recording." }
-        guard metric.value(day) != nil else { return "Your score will appear here when it is included in your recorded data. Heart-rate samples alone do not supply this score." }
+        guard metric.value(day) != nil else {
+            switch metric {
+            case .sleep: return "Wear your tracker overnight and open the app near it in the morning. Your sleep appears once those readings have synced."
+            case .recovery: return "Recovery compares a night with your own baseline, so the first score needs four nights of sleep with your tracker."
+            case .strain: return "Strain appears once your tracker has synced heart rate for this day."
+            }
+        }
         if metric == .strain, let strain = day.strain {
             if strain >= 14 && strain < 18 { return "Strain between 14 and 17.9 is considered strenuous, meaning your cardiovascular system has been working hard." }
-            return "Your recorded Day Strain is \(decimalText(strain)) on a 0–21 scale. Review your activities and measurements to see the context of your day."
+            return "Your Day Strain is \(decimalText(strain)) on a 0–21 scale. Review your activities and measurements to see the context of your day."
         }
         if metric == .sleep {
-            guard day.sleepMinutes > 0, day.sleepNeededMinutes > 0 else { return "Your Sleep Performance score is shown as supplied. Sleep duration or sleep need is unavailable for this day." }
-            return "You recorded \(durationText(day.sleepMinutes)) of sleep against \(durationText(day.sleepNeededMinutes)) of sleep need. Your Sleep Performance score is preserved as supplied."
+            guard day.sleepMinutes > 0, day.sleepNeededMinutes > 0 else { return "Sleep duration or sleep need is not available for this day." }
+            return "You slept \(durationText(day.sleepMinutes)) and needed \(durationText(day.sleepNeededMinutes))."
         }
-        return "View your recorded HRV, resting heart rate, respiratory rate and Sleep Performance alongside your Recovery score. Missing measurements are left blank."
+        return "A higher heart rate variability and a lower resting heart rate than usual point to a better recovery."
     }
     private var sleepRatio: String {
         guard day.sleepMinutes > 0, day.sleepNeededMinutes > 0 else { return "—" }
@@ -207,6 +200,11 @@ struct MetricDetailView: View {
     private var strengthMinutes: Int? {
         let rows = store.dayActivities.filter { $0.name.localizedCaseInsensitiveContains("strength") }
         return rows.isEmpty ? nil : rows.reduce(0) { $0 + $1.durationMinutes }
+    }
+    private func zoneTime(_ zones: Range<Int>) -> String {
+        guard day.heartRates.count > 1 else { return "—" }
+        let minutes = HeartRateZones.minutes(day.heartRates, maximum: HeartRateZones.maximum(age: store.wearerAge))
+        return clockDuration(Int(minutes[zones].reduce(0, +).rounded()))
     }
     private var averageHeartRate: Double? {
         guard !day.heartRates.isEmpty else { return nil }
@@ -228,18 +226,6 @@ private struct StatisticsPointer: Shape {
         var path = Path(); path.move(to: CGPoint(x: rect.midX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY)); path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY)); path.closeSubpath()
         return path
-    }
-}
-
-struct DetailValueRow: View {
-    let title: String
-    let value: String
-    var color: Color = .white
-    var body: some View {
-        HStack {
-            Text(L10n.text(title)).font(WFont.body(15)).foregroundStyle(WColor.muted)
-            Spacer(); Text(L10n.text(value)).font(WFont.number(27, bold: true)).foregroundStyle(color)
-        }
     }
 }
 
@@ -315,7 +301,7 @@ struct ActivityEditorView: View {
                         }
                     }.tint(.white)
                 }
-                Text(L10n.text("This records an activity and its duration. It does not add an estimated strain or calorie score."))
+                Text(L10n.text("Your tracker measures the strain of your day by itself. This adds a name and duration to your log."))
                     .font(WFont.body(14)).foregroundStyle(WColor.muted)
                 Button(L10n.text("SAVE ACTIVITY")) { store.logActivity(name: name, minutes: minutes); dismiss() }
                     .buttonStyle(WButton()).disabled(name.isEmpty)
@@ -324,112 +310,25 @@ struct ActivityEditorView: View {
     }
 }
 
-struct DeviceSheetView: View {
-    @EnvironmentObject private var device: DeviceModel
-    var body: some View {
-        SheetScaffold(title: "DEVICE CONNECTION") {
-            VStack(spacing: 22) {
-                Image(systemName: "sensor.tag.radiowaves.forward").font(.system(size: 58, weight: .ultraLight)).foregroundStyle(WColor.blue).padding(.vertical, 16)
-                SectionHeading(title: device.connectedName ?? "Connect a device", subtitle: device.status)
-                if let name = device.connectedName {
-                    WCard {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(name).font(WFont.number(23, bold: true))
-                                Text(L10n.text("CONNECTED")).font(WFont.label(10)).tracking(AppLanguage.isArabic ? 0 : 0.8).foregroundStyle(WColor.green)
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 3) {
-                                Text(L10n.text(decimalText(device.heartRate, places: 0))).font(WFont.number(39, bold: true))
-                                Text(L10n.text("LIVE BPM")).font(WFont.label(9)).foregroundStyle(WColor.muted)
-                            }
-                        }
-                    }
-                    if device.canStartCustomStream || device.startingCustomStream {
-                        Button(L10n.text(device.startingCustomStream ? "STARTING LIVE HEART RATE…" : "START DEVICE HEART RATE")) {
-                            device.startCustomStream()
-                        }.buttonStyle(WButton()).disabled(device.startingCustomStream)
-                        Text(L10n.text("This optional request uses a recovered device protocol and still needs physical-strap testing. It does not sync history or validate the full device initialization sequence."))
-                            .font(WFont.body(13)).foregroundStyle(WColor.muted)
-                    }
-                    Button(L10n.text("DISCONNECT")) { device.disconnect() }.buttonStyle(WButton(filled: false))
-                } else {
-                    Button(L10n.text(device.isScanning ? "STOP SEARCHING" : "SEARCH FOR DEVICES")) {
-                        if device.isScanning { device.stop() } else { device.scan() }
-                    }.buttonStyle(WButton())
-                }
-                if device.isScanning { ProgressView().tint(WColor.blue).accessibilityLabel(L10n.text("Searching nearby Bluetooth devices")) }
-                if !device.devices.isEmpty {
-                    SectionHeading(title: "Nearby devices")
-                    ForEach(device.devices) { item in
-                        Button { device.connect(item) } label: {
-                            WCard {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "sensor.tag.radiowaves.forward").foregroundStyle(WColor.blue)
-                                    Text(item.name).font(WFont.body(16))
-                                    Spacer(); Text(L10n.text("\(item.rssi) dBm")).font(WFont.body(11)).foregroundStyle(WColor.muted)
-                                    Image(systemName: "chevron.right").font(.system(size: 10))
-                                }
-                            }
-                        }.buttonStyle(.plain).disabled(device.connectedName != nil)
-                    }
-                } else if !device.isScanning && device.connectedName == nil {
-                    EmptyCard(symbol: "dot.radiowaves.left.and.right", title: "Find your heart-rate source", detail: "Keep your device nearby and turn on heart-rate broadcasting, if available.")
-                }
-                if let history = device.lastHistoryRecord {
-                    WCard {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(L10n.text("HISTORICAL NOTIFICATIONS")).font(WFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 0.8)
-                            Text(L10n.text("\(device.historicalFrames) received · revision \(history.rawRevision)"))
-                                .font(WFont.body(14)).foregroundStyle(WColor.muted)
-                            if let counter = history.packetCounter { Text(L10n.text("Packet counter \(counter)")).font(WFont.body(13)) }
-                            if let time = history.deviceTime,
-                               let date = time.validatedDate(in: Date(timeIntervalSince1970: 946_684_800)...Date().addingTimeInterval(86_400)) {
-                                Text(L10n.text("Device time: \(utcDateText(date, style: .dateTime.year().month().day().hour().minute().second())) UTC"))
-                                    .font(WFont.body(13))
-                            }
-                            Text(L10n.text("Only the common packet header is decoded. No historical heart rate is inferred, and no transfer acknowledgement or erase command is sent."))
-                                .font(WFont.body(13)).foregroundStyle(WColor.muted)
-                            ShareLink(item: history.rawFrame.base64EncodedString()) {
-                                Label(L10n.text("Share latest raw frame text"), systemImage: "square.and.arrow.up")
-                            }.font(WFont.body(14))
-                        }
-                    }
-                }
-                WCard {
-                    VStack(alignment: .leading, spacing: 9) {
-                        Text(L10n.text("ABOUT THIS CONNECTION")).font(WFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 0.8)
-                        Text(L10n.text("Live heart rate can use standard Bluetooth broadcasts or validated WHOOP notifications when the device streams them. A connection does not sync history or generate daily Recovery and sleep scores."))
-                            .font(WFont.body(14)).foregroundStyle(WColor.muted)
-                    }
-                }
-            }
-        }
-    }
-}
-
+/// The wearer's own sleep times, for nights without a tracker.
 struct SleepReviewEntry: View {
     @EnvironmentObject private var store: AppStore
     let wakeDay: Date
     let compact: Bool
-    @State private var suggestion: DateInterval?
     @State private var editing = false
     private var day: DailySnapshot { store.selectedDay }
 
     var body: some View {
         Group {
-            if day.source != .example && (!compact || (day.sleepMinutes == 0 && (suggestion != nil || day.confirmedSleep != nil))) {
+            if !compact || (day.sleepMinutes == 0 && day.confirmedSleep != nil) {
                 Button { editing = true } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "bed.double").foregroundStyle(WColor.sleep)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(L10n.text(day.confirmedSleep != nil ? "Your confirmed sleep" : suggestion != nil ? "Review overnight rest" : "Log sleep"))
+                            Text(L10n.text(day.confirmedSleep != nil ? "Your confirmed sleep" : "Log sleep"))
                                 .font(WFont.body(16).weight(.semibold))
                             if let saved = day.confirmedSleep {
                                 Text(clockDuration(saved.minutes)).font(WFont.number(20, bold: true))
-                            } else if let suggestion {
-                                Text(suggestion.start.formatted(date: .omitted, time: .shortened) + " – " + suggestion.end.formatted(date: .omitted, time: .shortened))
-                                    .font(WFont.body(14)).foregroundStyle(WColor.muted)
                             }
                         }
                         Spacer()
@@ -438,26 +337,7 @@ struct SleepReviewEntry: View {
                 }.buttonStyle(.plain).accessibilityIdentifier("sleepReviewEntry")
             }
         }
-        .task(id: wakeDay) {
-            let key = DayCalendar.start(of: wakeDay)
-            for await (days, activities) in store.$days.combineLatest(store.$activities).values {
-                guard !Task.isCancelled else { return }
-                let selected = days.first { $0.date == key }
-                guard selected?.source != .example, selected?.confirmedSleep == nil,
-                      (selected?.sleepMinutes ?? 0) == 0 else {
-                    suggestion = nil
-                    continue
-                }
-                let next = await Task.detached(priority: .utility) {
-                    OvernightRest.candidate(wakeDay: key, days: days, activities: activities)
-                }.value
-                guard !Task.isCancelled else { return }
-                suggestion = next
-            }
-        }
-        .sheet(isPresented: $editing) {
-            SleepLogEditor(wakeDay: wakeDay, saved: day.confirmedSleep, suggestion: suggestion)
-        }
+        .sheet(isPresented: $editing) { SleepLogEditor(wakeDay: wakeDay, saved: day.confirmedSleep) }
     }
 }
 
@@ -466,17 +346,15 @@ private struct SleepLogEditor: View {
     @Environment(\.dismiss) private var dismiss
     let wakeDay: Date
     let saved: ConfirmedSleep?
-    let suggestion: DateInterval?
     let timeZone: TimeZone
     @State private var start: Date
     @State private var end: Date
     @State private var message: String?
     @State private var confirmDelete = false
 
-    init(wakeDay: Date, saved: ConfirmedSleep?, suggestion: DateInterval?) {
+    init(wakeDay: Date, saved: ConfirmedSleep?) {
         self.wakeDay = wakeDay
         self.saved = saved
-        self.suggestion = suggestion
         let zone = saved.flatMap { TimeZone(identifier: $0.timeZoneID) } ?? .autoupdatingCurrent
         timeZone = zone
         var local = Calendar(identifier: .gregorian)
@@ -484,16 +362,13 @@ private struct SleepLogEditor: View {
         var parts = DayCalendar.utc.dateComponents([.year, .month, .day], from: wakeDay)
         parts.hour = 7
         let proposedWake = min(local.date(from: parts) ?? Date(), Date())
-        _end = State(initialValue: saved?.end ?? suggestion?.end ?? proposedWake)
-        _start = State(initialValue: saved?.start ?? suggestion?.start ?? proposedWake.addingTimeInterval(-8 * 3600))
+        _end = State(initialValue: saved?.end ?? proposedWake)
+        _start = State(initialValue: saved?.start ?? proposedWake.addingTimeInterval(-8 * 3600))
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                if suggestion != nil, saved == nil {
-                    Text(L10n.text("Your tracker recorded a resting period. Adjust the times and confirm only the time you were asleep."))
-                }
                 DatePicker(L10n.text("Fell asleep"), selection: $start, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 DatePicker(L10n.text("Woke up"), selection: $end, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 let entry = ConfirmedSleep(start: start, end: end, timeZone: timeZone)

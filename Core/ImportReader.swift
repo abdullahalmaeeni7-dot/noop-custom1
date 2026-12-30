@@ -96,7 +96,7 @@ public enum WhoopExportImporter {
             for row in cycles.rows {
                 try Task.checkCancellation()
                 let start = try dates.date(cycles, row, ["Cycle start time"])
-                var day = DailySnapshot.empty(on: start)
+                var day = DailySnapshot.empty(on: try dates.wakeDay(cycles, row))
                 day.recovery = try cycles.integer(row, ["Recovery score %", "Recovery score"])
                 day.strain = try cycles.number(row, ["Day Strain", "Strain"])
                 day.restingHeartRate = try cycles.number(row, ["Resting heart rate (bpm)"])
@@ -120,8 +120,8 @@ public enum WhoopExportImporter {
                     throw ImportError.invalid("A sleep CSV row has an invalid Nap flag.")
                 }
                 let start = try dates.date(sleeps, row, ["Cycle start time"])
-                let key = DayCalendar.start(of: start)
-                var incoming = DailySnapshot.empty(on: key)
+                let wakeDay = try dates.wakeDay(sleeps, row)
+                var incoming = DailySnapshot.empty(on: cyclesByStart[start]?.date ?? wakeDay)
                 try addSleep(sleeps, row, to: &incoming)
                 try ImportReader.validate(incoming)
                 if let previous = primarySleeps[start], previous != incoming { throw ImportError.invalid("The sleep CSV has conflicting primary sleeps for the same cycle.") }
@@ -246,6 +246,14 @@ public enum WhoopExportImporter {
             }
             throw ImportError.invalid("The \(fields[0]) column contains an invalid timestamp.")
         }
+        /// WHOOP cycles start when you fall asleep, usually the evening before, but their scores belong
+        /// to the day you wake up. Same order as NOOP's `WhoopDayKeying`: wake, cycle end, cycle start.
+        func wakeDay(_ table: Table, _ row: [String]) throws -> Date {
+            let field = ["Wake onset", "Cycle end time"].first { table.value(row, [$0]) != nil } ?? "Cycle start time"
+            let instant = try date(table, row, [field])
+            let zone = table.value(row, ["Cycle timezone"]).flatMap(timezone)
+            return DayCalendar.start(of: instant.addingTimeInterval(TimeInterval(zone?.secondsFromGMT(for: instant) ?? 0)))
+        }
         private func timezone(_ label: String) -> TimeZone? {
             if ["UTC", "GMT", "Z"].contains(label.uppercased()) { return TimeZone(secondsFromGMT: 0) }
             var offset = label.uppercased()
@@ -366,7 +374,7 @@ public enum ImportReader {
             }
             samples.append(.init(timestamp: date, bpm: bpm))
         }
-        let grouped = Dictionary(grouping: try uniqueSamples(samples)) { DayCalendar.start(of: $0.timestamp) }
+        let grouped = Dictionary(grouping: try uniqueSamples(samples)) { DashboardDatePolicy.today(now: $0.timestamp) }
         return grouped.keys.sorted().map { date in
             var day = DailySnapshot.empty(on: date)
             day.heartRates = grouped[date] ?? []
@@ -408,14 +416,13 @@ public enum ImportReader {
     }
 
     static func validateCycleRecords(_ day: DailySnapshot) throws {
-        try day.trackerRecording?.validated(on: day.date)
         if let cycles = day.cycleRecords {
             guard cycles.count <= maximumRows, Set(cycles.map(\.id)).count == cycles.count else { throw ImportError.invalid("Cycle records have duplicate identities or exceed the record limit.") }
             for cycle in cycles {
                 guard !cycle.id.isEmpty, cycle.id.count <= 200, cycle.start.timeIntervalSince1970.isFinite,
                       (0...4_102_444_800).contains(cycle.start.timeIntervalSince1970),
-                      DayCalendar.start(of: cycle.start) == day.date, cycle.measurements.date == day.date,
-                      cycle.measurements.cycleRecords == nil, cycle.measurements.trackerRecording == nil, cycle.measurements.heartRates.isEmpty else {
+                      abs(cycle.start.timeIntervalSince(day.date)) <= 2 * 86_400, cycle.measurements.date == day.date,
+                      cycle.measurements.cycleRecords == nil, cycle.measurements.tracker == nil, cycle.measurements.heartRates.isEmpty else {
                     throw ImportError.invalid("Original cycle measurements must belong to their dashboard date and cannot contain nested cycles.")
                 }
                 try validate(cycle.measurements)
@@ -425,6 +432,7 @@ public enum ImportReader {
     static func validate(_ day: DailySnapshot) throws {
         try validateCycleRecords(day)
         try day.sleepBreakdown?.validated()
+        try day.tracker?.validate()
         func optionalRange<T: Comparable>(_ value: T?, _ range: ClosedRange<T>) -> Bool {
             value.map(range.contains) ?? true
         }
@@ -440,8 +448,8 @@ public enum ImportReader {
         }
         for sample in day.heartRates {
             guard sample.bpm.isFinite, sample.bpm > 0, sample.bpm <= 300,
-                  DayCalendar.start(of: sample.timestamp) == day.date else {
-                throw ImportError.invalid("Heart-rate samples must be valid and belong to their archive entry's UTC day.")
+                  DashboardDatePolicy.covers(day.date, sample.timestamp) else {
+                throw ImportError.invalid("Heart-rate samples must be valid and belong to their archive entry's day.")
             }
         }
     }

@@ -10,7 +10,6 @@ def include(p):
  if not p.is_file() or any(part in excluded for part in rel.parts):return False
  if p.name=='SOURCE-MANIFEST.json':return False
  if p.name.startswith('.env') and p.name!='.env.example':return False
- if rel.parts[:2]==('Server','data'):return False
  if p.suffix.lower() in {'.p12','.pfx','.key','.pem','.mobileprovision'}:return False
  return True
 files=[p for p in sorted(ROOT.rglob('*')) if include(p)]
@@ -22,7 +21,7 @@ for path in files:
   target=(path.parent/unquote(raw)).resolve()
   assert target.exists(),(path,raw)
   target.relative_to(ROOT)
-manifest={'scope':'WHOOP with personalized profile, saved-data highlights, Live camera and measurement export in the existing iOS project, with legacy reconstruction source retained. No signed iPhone binary or account credentials.','files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
+manifest={'scope':'WHOOP iPhone app with the NOOP tracker connection, sync and scoring. No signed iPhone binary or account credentials.','files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
 manifest_path=ROOT/'SOURCE-MANIFEST.json';manifest_path.write_text(json.dumps(manifest,indent=2));files.append(manifest_path)
 archive=ROOT.parent/'WHOOP-iOS-source.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as output:

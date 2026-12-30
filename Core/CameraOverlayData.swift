@@ -12,20 +12,18 @@ public struct CameraOverlayMetric: Equatable, Sendable {
     public let available: Bool
 }
 
-/// Presentation of saved day values and explicitly timestamped received HR.
-/// No WHOOP scores, calories or heart-rate samples are calculated here.
+/// Presentation of saved day values and explicitly timestamped received heart rate.
 public enum CameraOverlayData {
     public static func metrics(mode: CameraOverlayMode, day: DailySnapshot,
                                liveHeartRate: Double?, sampleDate: Date?, now: Date = Date(),
-                               elapsedSeconds: Int = 0, allowLocalEstimates: Bool = false,
+                               elapsedSeconds: Int = 0,
                                activity: ActivityRecord? = nil, historical: Bool = false) -> [CameraOverlayMetric] {
-        let activityValue = activity.flatMap { $0.strainIsEstimate == true && !allowLocalEstimates ? nil : $0.strain }
-        let strain = metric(activityValue ?? day.strain ?? (allowLocalEstimates ? day.trackerRecording?.strainEstimate : nil), label: activityValue != nil ? (activity?.strainIsEstimate == true ? "LOCAL ACTIVITY STRAIN" : "ACTIVITY STRAIN") : allowLocalEstimates && day.strainIsLocalEstimate ? "LOCAL STRAIN EST." : "DAY STRAIN", maximum: 21, tone: .cyan, digits: 1)
+        let strain = metric(activity?.strain ?? day.strain, label: activity?.strain != nil ? "ACTIVITY STRAIN" : "DAY STRAIN", maximum: 21, tone: .cyan, digits: 1)
         let recoveryValue = day.recovery.flatMap { (0...100).contains($0) ? Double($0) : nil }
         let recovery = metric(recoveryValue, label: "RECOVERY", maximum: 100,
                               tone: (recoveryValue ?? 0) <= 33 ? .red : (recoveryValue ?? 0) <= 66 ? .yellow : .green,
                               suffix: "%")
-        let minutes = day.sleepMinutes
+        let minutes = day.displayedSleepMinutes
         let sleep = CameraOverlayMetric(value: minutes > 0 && minutes <= 1_440 ? "\(minutes / 60):\(String(format: "%02d", minutes % 60))" : "Sync",
                                         label: "HOURS\nOF SLEEP", fraction: nil, tone: .neutral,
                                         available: minutes > 0 && minutes <= 1_440)

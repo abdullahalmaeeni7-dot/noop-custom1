@@ -17,13 +17,13 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.0</string>
+	<string>0.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>WHOOP can read a nearby heart-rate sensor when you choose to connect.</string>
+	<string>Connects to your WHOOP tracker to read your heart rate and sync the data it recorded, also while the app is in the background.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter.ttf</string>
@@ -52,21 +52,8 @@
 	</dict>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Import heart rate, sleep, activity and breathing measurements from Apple Health into your local daily dashboard. You choose which measurements to share.</string>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>local.whoop.reconstruction.oauth</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>whooplocal</string>
-			</array>
-		</dict>
-	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Photograph a meal for nutrition estimates, or record your workout with live measurements, when you choose to open the camera.</string>
+	<string>Record a photo or workout video with your live measurements when you choose to open the camera.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Include audio in your Live workout videos when you choose microphone recording.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

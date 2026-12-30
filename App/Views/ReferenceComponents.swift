@@ -2,11 +2,11 @@ import SwiftUI
 import Charts
 import WHOOPCore
 
-/// View-only comparisons use the previous UTC day of the same provenance.
+/// The day before the selected one, for comparisons.
 @MainActor
 func precedingDay(in store: AppStore) -> DailySnapshot? {
     guard let date = DayCalendar.utc.date(byAdding: .day, value: -1, to: store.selectedDay.date) else { return nil }
-    return store.days.first { $0.source == store.selectedDay.source && DayCalendar.utc.isDate($0.date, inSameDayAs: date) }
+    return store.days.first { DayCalendar.utc.isDate($0.date, inSameDayAs: date) }
 }
 
 struct ReferenceMetricRow: View {
@@ -43,52 +43,20 @@ struct ReferenceMetricRow: View {
     }
 }
 
-struct MonitorShortcut: View {
-    let title: String
-    let value: String
-    let symbol: String
-    let color: Color
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            WCard(padding: 12) {
-                HStack(alignment: .top, spacing: 7) {
-                    Image(systemName: symbol).font(.system(size: 16, weight: .light)).foregroundStyle(color)
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(L10n.text(title)).font(WFont.label(9)).tracking(AppLanguage.isArabic ? 0 : 0.5)
-                        Text(L10n.text(value)).font(WFont.label(9)).foregroundStyle(color)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(size: 8)).foregroundStyle(WColor.muted)
-                }.frame(minHeight: 34, alignment: .center)
-            }
-        }.buttonStyle(.plain)
-    }
-}
-
 struct ReferenceActivityRow: View {
     let activity: ActivityRecord
-    private func clock(_ date: Date) -> String {
-        if activity.automaticallyDetected == true {
-            var style = Date.FormatStyle.dateTime.hour().minute()
-            style.locale = AppLanguage.current.locale
-            style.timeZone = .autoupdatingCurrent
-            return date.formatted(style)
-        }
-        return utcDateText(date, style: .dateTime.hour().minute())
-    }
+    private func clock(_ date: Date) -> String { localTimeText(date, style: .dateTime.hour().minute()) }
 
     var body: some View {
         WCard(padding: 8) {
             HStack(spacing: 11) {
                 HStack(spacing: 5) {
                     Image(systemName: activity.automaticallyDetected == true ? "waveform.path.ecg" : activity.name.localizedCaseInsensitiveContains("walk") ? "figure.walk" : activity.name.localizedCaseInsensitiveContains("soccer") ? "figure.soccer" : "figure.run").font(.system(size: 20, weight: .light))
-                    Text(activity.automaticallyDetected == true ? Duration.seconds(activity.durationMinutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated)) : L10n.text(activity.strain.map { decimalText($0) } ?? "—")).font(WFont.number(17, bold: true))
+                    Text(activity.strain.map { decimalText($0) } ?? "—").font(WFont.number(17, bold: true))
                 }.frame(width: 79, height: 39).background(WColor.blue.opacity(0.8), in: RoundedRectangle(cornerRadius: 4))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.text(activity.name.uppercased())).font(WFont.label(11)).lineLimit(1)
-                    if activity.automaticallyDetected == true { Text(L10n.text("Possible activity")).font(WFont.label(9)).foregroundStyle(WColor.muted) }
-                    if activity.strainIsEstimate == true { Text(L10n.text("LOCAL STRAIN ESTIMATE")).font(WFont.label(7)).foregroundStyle(WColor.muted) }
+                    if activity.automaticallyDetected == true { Text(L10n.text("Detected automatically")).font(WFont.label(9)).foregroundStyle(WColor.muted) }
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 3) {
@@ -101,7 +69,8 @@ struct ReferenceActivityRow: View {
 }
 
 enum DashboardItem: Int, CaseIterable, Identifiable {
-    case hrv, restingHeartRate, steps, zonesLow, zonesHigh, vo2, calories, stress
+    // Raw values are bits of the saved choice, so they keep their numbers.
+    case hrv = 0, restingHeartRate = 1, steps = 2, calories = 6
     var id: Int { rawValue }
     var bit: Int { 1 << rawValue }
     var title: String {
@@ -109,11 +78,7 @@ enum DashboardItem: Int, CaseIterable, Identifiable {
         case .hrv: return "Heart rate variability"
         case .restingHeartRate: return "Resting heart rate"
         case .steps: return "Steps"
-        case .zonesLow: return "HR zones 1–3 (weekly)"
-        case .zonesHigh: return "HR zones 4–5 (weekly)"
-        case .vo2: return "VO₂ max"
         case .calories: return "Calories"
-        case .stress: return "Stress monitor"
         }
     }
     func value(in day: DailySnapshot) -> String {
@@ -122,7 +87,6 @@ enum DashboardItem: Int, CaseIterable, Identifiable {
         case .restingHeartRate: return decimalText(day.restingHeartRate, places: 0)
         case .steps: return day.steps > 0 ? day.steps.formatted() : "—"
         case .calories: return day.energyKcal > 0 ? Int(day.energyKcal).formatted() : "—"
-        case .zonesLow, .zonesHigh, .vo2, .stress: return "—"
         }
     }
 }
@@ -147,13 +111,13 @@ struct ReferenceDashboard: View {
                 }
             }
             WeeklyReadinessChart()
-            ForEach([DashboardItem.hrv, .zonesLow, .zonesHigh, .vo2, .stress].filter { mask & $0.bit != 0 }) { item in
+            ForEach([DashboardItem.hrv].filter { mask & $0.bit != 0 }) { item in
                 WCard(padding: 14) {
                     ReferenceMetricRow(title: item.title, value: item.value(in: store.selectedDay), symbol: dashboardSymbol(item),
                                        previous: precedingDay(in: store).map { item.value(in: $0) }, compact: false)
                 }
             }
-            if mask == 0 {
+            if DashboardItem.allCases.allSatisfy({ mask & $0.bit == 0 }) {
                 Button(L10n.text("CHOOSE YOUR METRICS")) { customizing = true }.buttonStyle(WButton(filled: false))
             }
         }
@@ -179,9 +143,6 @@ struct ReferenceDashboard: View {
         case .steps: return "shoeprints.fill"
         case .restingHeartRate: return "heart"
         case .hrv: return "waveform.path.ecg"
-        case .zonesLow, .zonesHigh: return "heart.text.square"
-        case .vo2: return "lungs"
-        case .stress: return "waveform.path"
         }
     }
 
@@ -206,63 +167,7 @@ struct DetailInsight: View {
     }
 }
 
-struct HealthAgeCard: View {
-    @EnvironmentObject private var store: AppStore
-    private let gold = Color(red: 0.84, green: 0.66, blue: 0.22)
-    var body: some View {
-        VStack(spacing: 18) {
-                ZStack {
-                    Circle().fill(RadialGradient(stops: [.init(color: .black, location: 0.45), .init(color: gold.opacity(0.16), location: 0.70), .init(color: gold.opacity(0.7), location: 1)], center: .center, startRadius: 0, endRadius: 95))
-                    Circle().stroke(gold.opacity(0.65), lineWidth: 1)
-                    Canvas { context, size in
-                        for index in 0..<150 {
-                            let angle = Double(index) * 2.399963
-                            let radius = Double(20 + (index * 19) % 72)
-                            let point = CGPoint(x: Double(size.width) / 2 + cos(angle) * radius,
-                                                y: Double(size.height) / 2 + sin(angle) * radius)
-                            let diameter = CGFloat(index % 3 == 0 ? 2.5 : 1)
-                            context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: diameter, height: diameter)), with: .color(Color(red: 1, green: 0.91, blue: 0.61).opacity(index % 4 == 0 ? 0.9 : 0.5)))
-                        }
-                    }
-                    VStack(spacing: 4) {
-                        Text(L10n.text(store.profile.whoopAge.isEmpty ? "NO DATA" : store.profile.whoopAge)).font(WFont.number(store.profile.whoopAge.isEmpty ? 20 : 34, bold: true)).lineLimit(1).minimumScaleFactor(0.4)
-                        Text(L10n.text("WHOOP AGE")).font(WFont.label(11)).tracking(AppLanguage.isArabic ? 0 : 0.8)
-                        Text(L10n.text(store.profile.whoopAge.isEmpty ? "Not available" : "Personalized display")).font(WFont.body(12)).foregroundStyle(WColor.muted)
-                    }
-                }.frame(width: 190, height: 190)
-                Text(L10n.text(store.profile.whoopAge.isEmpty ? "An age score is not included in your current data. You can personalize its display in Profile." : "Your chosen profile value. This is not a calculated health-age measurement."))
-                    .font(WFont.body(12)).foregroundStyle(WColor.muted).multilineTextAlignment(.center)
-        }.frame(maxWidth: .infinity).padding(.vertical, 20).accessibilityElement(children: .combine)
-    }
-}
-
-struct StressMonitorView: View {
-    @EnvironmentObject private var store: AppStore
-    var body: some View {
-        SheetScaffold(title: "STRESS MONITOR") {
-            VStack(spacing: 24) {
-                Text(L10n.text("TODAY")).font(WFont.label(10)).tracking(AppLanguage.isArabic ? 0 : 1.2)
-                ZStack {
-                    Circle().trim(from: 0, to: 0.75)
-                        .stroke(AngularGradient(colors: [WColor.sleep, Color.teal, WColor.yellow], center: .center, startAngle: .degrees(135), endAngle: .degrees(405)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                        .rotationEffect(.degrees(135))
-                    VStack(spacing: 8) {
-                        Text("—").font(WFont.number(57, bold: true))
-                        Text(L10n.text("NO STRESS DATA")).font(WFont.label(10)).tracking(AppLanguage.isArabic ? 0 : 0.8).foregroundStyle(WColor.muted)
-                    }
-                }.frame(width: 224, height: 224)
-                Text(L10n.text("A stress score is not supplied by your current data. Heart-rate samples alone are not a WHOOP stress measurement."))
-                    .font(WFont.body(15)).foregroundStyle(WColor.muted).multilineTextAlignment(.center)
-                if !store.selectedDay.heartRates.isEmpty {
-                    SectionHeading(title: "Heart rate", subtitle: "Your recorded heart rate, not a stress score")
-                    WCard { HeartRateChart(samples: store.selectedDay.heartRates).frame(height: 180) }
-                }
-            }
-        }
-    }
-}
-
-/// A local, factual review. This never substitutes a canned response for an AI service.
+/// The selected day in words.
 struct DayReviewView: View {
     @EnvironmentObject private var store: AppStore
     private var day: DailySnapshot { store.selectedDay }
@@ -270,12 +175,12 @@ struct DayReviewView: View {
         SheetScaffold(title: "DAY IN REVIEW") {
             VStack(alignment: .leading, spacing: 22) {
                 Text(L10n.text(utcDateText(store.selectedDate, style: .dateTime.weekday(.wide).month(.abbreviated).day()))).font(WFont.body(16)).foregroundStyle(WColor.muted)
-                SourceBadge(source: day.source, isEmpty: !selectedDayExists(in: store))
+                SourceBadge(day: day, isEmpty: !selectedDayExists(in: store))
                 Text(L10n.text(store.profile.displayName.isEmpty ? "Your day, in focus" : "Your day, \(store.profile.displayName)")).font(WFont.body(26).weight(.semibold))
                 WCard(padding: 18) {
                     VStack(alignment: .leading, spacing: 14) {
                         if !selectedDayExists(in: store) {
-                            Text(L10n.text("Import your measurements to review your sleep, Recovery and Strain here."))
+                            Text(L10n.text("No data for this day yet. Wear your tracker and open the app near it to sync."))
                         } else {
                             if let recovery = day.recovery { Text(L10n.text("Your recorded Recovery is \(recovery)%.")) }
                             if let strain = day.strain { Text(L10n.text("You reached \(decimalText(strain)) day Strain.")) }
@@ -289,7 +194,6 @@ struct DayReviewView: View {
                 if !store.dayActivities.isEmpty {
                     ForEach(store.dayActivities) { ReferenceActivityRow(activity: $0) }
                 }
-                Text(L10n.text("Summary of saved measurements · no AI interpretation")).font(WFont.body(12)).foregroundStyle(WColor.muted)
             }
         }
     }
@@ -301,7 +205,7 @@ struct WeeklyReadinessChart: View {
         (-6...0).compactMap { DayCalendar.utc.date(byAdding: .day, value: $0, to: DayCalendar.start(of: store.selectedDate)) }
     }
     private var recorded: [DailySnapshot] {
-        dates.compactMap { date in store.days.first { $0.source == store.selectedDay.source && DayCalendar.utc.isDate($0.date, inSameDayAs: date) } }
+        dates.compactMap { date in store.days.first { DayCalendar.utc.isDate($0.date, inSameDayAs: date) } }
     }
     var body: some View {
         WCard(padding: 15) {
@@ -317,7 +221,7 @@ struct WeeklyReadinessChart: View {
                         Label(L10n.text("STRAIN · 0–21"), systemImage: "circle.fill").foregroundStyle(WColor.blue)
                         Label(L10n.text("RECOVERY · 0–100%"), systemImage: "circle.fill").foregroundStyle(WColor.yellow)
                     }.font(WFont.label(8))
-                } else { MissingInline(symbol: "chart.xyaxis.line", message: "Import a recorded week to see Strain and Recovery trends.") }
+                } else { MissingInline(symbol: "chart.xyaxis.line", message: "Your Strain and Recovery trend appears here as days are recorded.") }
             }
         }
     }

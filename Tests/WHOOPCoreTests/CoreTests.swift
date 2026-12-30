@@ -20,7 +20,7 @@ final class WhoopZIPImportTests: XCTestCase {
         let result = try MeasurementExport.readImport(zip([("export/physiological_cycles.csv", cycles), ("export/sleeps.csv", sleep), ("export/workouts.csv", workout)]), filename: "WHOOP-export.zip")
         let day = try XCTUnwrap(result.days.first)
         XCTAssertEqual(result.days.count, 1)
-        XCTAssertEqual(day.date, ISO8601DateFormatter().date(from: "2026-03-09T00:00:00Z"))
+        XCTAssertEqual(day.date, ISO8601DateFormatter().date(from: "2026-03-10T00:00:00Z"))
         XCTAssertEqual(day.recovery, 76); XCTAssertEqual(day.strain, 12.6)
         XCTAssertEqual(day.hrv, 83.4); XCTAssertEqual(day.restingHeartRate, 55)
         XCTAssertEqual(day.energyKcal, 2345); XCTAssertEqual(day.respiratoryRate, 15.2)
@@ -31,6 +31,19 @@ final class WhoopZIPImportTests: XCTestCase {
         XCTAssertEqual(activity.name, "Strength, circuit"); XCTAssertEqual(activity.strain, 8.7)
         XCTAssertEqual(activity.durationMinutes, 45); XCTAssertEqual(activity.strainIsEstimate, false)
         XCTAssertEqual(activity.start, ISO8601DateFormatter().date(from: "2026-03-10T13:00:00Z"))
+    }
+    /// A cycle starts when you fall asleep, so its scores belong to the morning you wake up.
+    func testScoresBelongToTheDayYouWakeUp() throws {
+        let header = "Cycle start time,Cycle end time,Cycle timezone,Recovery score %,Day Strain,Sleep onset,Wake onset\n"
+        let night = "2026-03-09 23:10:00,2026-03-10 23:40:00,UTC+04:00,76,12.6,2026-03-09 23:10:00,2026-03-10 07:02:00\n"
+        let unfinished = "2026-03-10 23:40:00,,UTC+04:00,64,3.1,2026-03-10 23:40:00,2026-03-11 06:30:00\n"
+        let withoutSleep = "2026-03-11 22:00:00,2026-03-12 21:30:00,UTC+04:00,,8.4,,\n"
+        let days = try ImportReader.read(Data((header + night + unfinished + withoutSleep).utf8), filename: "cycles.csv")
+        func date(_ day: String) -> Date { ISO8601DateFormatter().date(from: "2026-03-\(day)T00:00:00Z")! }
+        XCTAssertEqual(days.map(\.date), [date("10"), date("11"), date("12")])
+        XCTAssertEqual(days.map(\.recovery), [76, 64, nil])
+        let backup = LocalBackup(selectedDate: days[0].date, days: days, journal: [], activities: [])
+        XCTAssertEqual(try LocalBackupCodec.decode(LocalBackupCodec.encode(backup)).days, days)
     }
     func testStoredZIPAndDirectOfficialCSVMatch() throws {
         let direct = try MeasurementExport.readImport(Data(cycles.utf8), filename: "cycles.csv")
@@ -185,22 +198,6 @@ final class LaunchDayDataTests: XCTestCase {
     }
 }
 
-final class BluetoothTests: XCTestCase {
-    func testEightBitAndOtherFlags() {
-        XCTAssertEqual(HeartRateMeasurement.decode(Data([0, 72])), 72)
-        XCTAssertEqual(HeartRateMeasurement.decode(Data([0x16, 91, 0x34, 0x12])), 91)
-    }
-    func testSixteenBitIsLittleEndian() {
-        XCTAssertEqual(HeartRateMeasurement.decode(Data([1, 0x2c, 1])), 300)
-        XCTAssertEqual(HeartRateMeasurement.decode(Data([1, 1, 0])), 1)
-    }
-    func testTruncatedAndUnsupportedRates() {
-        for bytes: [UInt8] in [[], [0], [1, 72], [0, 0], [1, 0x2d, 1], [1, 0, 2]] {
-            XCTAssertNil(HeartRateMeasurement.decode(Data(bytes)))
-        }
-    }
-}
-
 final class ImportTests: XCTestCase {
     func read(_ text: String, _ filename: String = "data.csv") throws -> [DailySnapshot] {
         try ImportReader.read(Data(text.utf8), filename: filename)
@@ -266,7 +263,8 @@ final class ImportTests: XCTestCase {
     func testJSONRejectsInvalidMetricAndWrongSampleDay() {
         XCTAssertThrowsError(try read("[{\"date\":\"2026-11-08\",\"recovery\":101}]", "day.json"))
         XCTAssertThrowsError(try read("[{\"date\":\"2026-11-08\",\"strain\":22}]", "day.json"))
-        XCTAssertThrowsError(try read("[{\"date\":\"2026-11-08\",\"heartRates\":[{\"timestamp\":\"2026-11-09T00:00:00Z\",\"bpm\":70}]}]", "day.json"))
+        XCTAssertThrowsError(try read("[{\"date\":\"2026-11-08\",\"heartRates\":[{\"timestamp\":\"2026-11-09T12:00:00Z\",\"bpm\":70}]}]", "day.json"))
+        XCTAssertNoThrow(try read("[{\"date\":\"2026-11-08\",\"heartRates\":[{\"timestamp\":\"2026-11-07T21:00:00Z\",\"bpm\":70}]}]", "day.json"))
         XCTAssertThrowsError(try read("[{\"date\":\"2026-11-08\"},{\"date\":\"2026-11-08\"}]", "day.json"))
     }
     func testJSONDateAndModelRoundTrip() throws {

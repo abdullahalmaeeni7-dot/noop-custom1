@@ -73,19 +73,6 @@ public enum L10n {
     }
 }
 
-/// Adds the response language without changing any existing nutrition request keys.
-public struct NutritionLanguageRequest<Body: Encodable>: Encodable {
-    public let body: Body
-    public let language: String
-    public init(body: Body, language: String) { self.body = body; self.language = language }
-    private enum CodingKeys: String, CodingKey { case language }
-    public func encode(to encoder: Encoder) throws {
-        try body.encode(to: encoder)
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(language, forKey: .language)
-    }
-}
-
 /// Strict parsing avoids NumberFormatStyle accepting only the integer prefix of Arabic decimals.
 public struct AppNumberStyle: ParseableFormatStyle {
     public var parseStrategy = Strategy()

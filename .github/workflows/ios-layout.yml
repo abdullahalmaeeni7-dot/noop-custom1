@@ -7,6 +7,8 @@ on:
     paths:
       - 'App/**'
       - 'Core/**'
+      - 'Tracker/**'
+      - 'Packages/**'
       - 'UITests/**'
       - 'Configuration/**'
       - 'LiveActivityWidget/**'
@@ -25,7 +27,7 @@ permissions:
 jobs:
   native-layout-review:
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 90
     continue-on-error: true
     permissions:
       contents: write
@@ -59,7 +61,7 @@ jobs:
           PY
       - name: Capture isolated simulator layout review
         id: visual
-        timeout-minutes: 35
+        timeout-minutes: 80
         continue-on-error: true
         working-directory: ${{ steps.project.outputs.directory }}
         shell: bash

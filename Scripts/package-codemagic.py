@@ -5,7 +5,7 @@ import hashlib,json,zipfile
 
 ROOT=Path(__file__).resolve().parent.parent
 files=[]
-for folder in ['App','Core','Tests','Configuration','WHOOP.xcodeproj','LiveActivityWidget']:
+for folder in ['App','Core','Tracker','Packages','Tests','Configuration','WHOOP.xcodeproj','LiveActivityWidget']:
     files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and
                  not any(part in {'xcuserdata','__pycache__'} for part in p.relative_to(ROOT).parts))
 files.extend(ROOT/p for p in ['Package.swift','Package.resolved','codemagic.yaml','.gitattributes','.gitignore',

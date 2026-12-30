@@ -20,7 +20,6 @@ struct NutritionSettingsView: View {
     @State private var preview: NutritionCalculation.Goals?
     @State private var busy = false
     @State private var confirmingReset = false
-    @State private var showingService = false
     @State private var exporting = false
     @State private var exportDocument = JSONExportDocument()
     @State private var task: Task<Void, Never>?
@@ -65,16 +64,9 @@ struct NutritionSettingsView: View {
             if let error { NError(message: error) }
             Button(L10n.text("CALCULATE TARGETS")) { calculate(save: false) }.buttonStyle(NButton(secondary: true)).disabled(busy)
             Button(L10n.text("SAVE SETTINGS")) { calculate(save: true) }.buttonStyle(NButton()).disabled(busy || model.isSaving)
-            NCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(L10n.text("AI connection")).font(NFont.number(17))
-                    Text(L10n.text("Connect your private Gemini service. The Gemini key stays on the server; this iPhone stores only its separate access code in Keychain.")).font(NFont.body(12)).foregroundStyle(NColor.muted)
-                }
-            }
-            Button(L10n.text("CONNECT NUTRITION SERVICE")) { showingService = true }.buttonStyle(NButton(secondary: true))
             Button(L10n.text("EXPORT NUTRITION JSON")) { export() }.buttonStyle(NButton(secondary: true))
             Button(L10n.text("RESET NUTRITION DATA"), role: .destructive) { confirmingReset = true }.font(NFont.label(12)).frame(maxWidth: .infinity, minHeight: 44)
-        }.sheet(isPresented: $showingService) { NutritionServiceView() }.onAppear(perform: load)
+        }.onAppear(perform: load)
             .onDisappear { task?.cancel() }
             .confirmationDialog(L10n.text("Delete all nutrition entries, weights, favorites and settings?"), isPresented: $confirmingReset, titleVisibility: .visible) {
                 Button(L10n.text("Reset nutrition only"), role: .destructive) {
@@ -178,7 +170,7 @@ struct NutritionWeightView: View {
                     Button(L10n.text("SAVE WEIGHT")) { save() }.buttonStyle(NButton()).disabled(model.isSaving || value.isEmpty)
                 }
             }
-            Text(L10n.text("Saving again on the same UTC date replaces that day's weight. Unit conversions and the rolling average are calculated by the shared nutrition engine.")).font(NFont.body(11)).foregroundStyle(NColor.muted)
+            Text(L10n.text("Saving again on the same date replaces that day’s weight.")).font(NFont.body(11)).foregroundStyle(NColor.muted)
             if let error { NError(message: error) }
             if store.nutrition.weights.isEmpty { NEmpty(title: "Your entries will appear here", detail: "Add your first weight above.", symbol: "calendar") }
             ForEach(store.nutrition.weights.sorted { $0.day > $1.day }) { entry in
@@ -204,49 +196,3 @@ struct NutritionWeightView: View {
     }
 }
 
-
-struct NutritionServiceView: View {
-    @EnvironmentObject private var account: AccountModel
-    @State private var accessCode = ""
-    @State private var message: String?
-    @State private var task: Task<Void, Never>?
-    var body: some View {
-        SheetScaffold(title: "Nutrition AI") {
-            VStack(alignment: .leading, spacing: 18) {
-                NHeading(title: "Connect Gemini", subtitle: "Your private nutrition service")
-                Text(L10n.text("Deploy the included server first. Enter its HTTPS address and the separate NUTRITION_ACCESS_TOKEN from your hosting dashboard. Your Gemini API key belongs only in the server’s AI_API_KEY setting.")).font(NFont.body(14)).foregroundStyle(NColor.muted)
-                NCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(L10n.text("Service address")).font(NFont.label(12))
-                        TextField("https://your-service.onrender.com", text: $account.nutritionServiceURL)
-                            .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .frame(minHeight: 44).environment(\.layoutDirection, .leftToRight).accessibilityLabel(L10n.text("Service address"))
-                        SecureField(L10n.text("Server access code"), text: $accessCode)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().frame(minHeight: 44)
-                            .environment(\.layoutDirection, .leftToRight)
-                        Button(L10n.text("CONNECT NUTRITION SERVICE")) {
-                            message = nil
-                            task = Task { @MainActor in
-                                do { try await account.connectNutrition(accessCode: accessCode); accessCode = ""; message = "Nutrition service connected. You can now analyze meals." }
-                                catch { if !Task.isCancelled { message = error is NutritionError ? error.localizedDescription : "Could not connect. Check the HTTPS address, server access code and hosting status." } }
-                            }
-                        }.buttonStyle(NButton()).disabled(account.isConnectingNutrition || accessCode.isEmpty)
-                        if account.isConnectingNutrition { ProgressView(L10n.text("Connecting…")).tint(NColor.cyan).frame(minHeight: 44) }
-                        if account.nutritionServiceConnected {
-                            Label(L10n.text("Nutrition service connected"), systemImage: "checkmark.circle.fill").foregroundStyle(NColor.green)
-                            Button(L10n.text("Disconnect nutrition service")) {
-                                do { try account.disconnectNutrition(); message = nil; accessCode = "" } catch { message = "Could not update secure storage. Unlock your iPhone and retry." }
-                            }.frame(minHeight: 44)
-                        }
-                    }
-                }
-                if let message { Text(L10n.text(message)).font(NFont.body(14)).fixedSize(horizontal: false, vertical: true) }
-                Link(destination: URL(string: "https://render.com/deploy?repo=https://github.com/abdullahalmaeeni7-dot/noop-custom1")!) {
-                    Label(L10n.text("SET UP GEMINI SERVER"), systemImage: "arrow.up.right.square").frame(maxWidth: .infinity, minHeight: 44)
-                }
-                Text(L10n.text("Hosting setup opens outside this app. Use a replacement Gemini key in the host’s private environment settings. Camera capture and manual food entry work without this connection.")).font(NFont.body(12)).foregroundStyle(NColor.muted)
-                NNote()
-            }
-        }.onDisappear { task?.cancel(); accessCode = "" }
-    }
-}

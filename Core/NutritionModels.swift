@@ -165,3 +165,12 @@ public struct NutritionCalculation: Decodable, Sendable {
     public let hasLog: Bool
     public let isComplete: Bool
 }
+
+extension NutritionData {
+    /// The latest logged weight, or the one in the settings.
+    public var weightKilograms: Double? {
+        if let latest = weights.max(by: { $0.day < $1.day }) { return latest.unit == .kg ? latest.value : latest.value * 0.45359237 }
+        return settings.weight.map { settings.units == .metric ? $0 : $0 * 0.45359237 }
+    }
+    public var heightCentimeters: Double? { settings.height.map { settings.units == .metric ? $0 : $0 * 2.54 } }
+}
