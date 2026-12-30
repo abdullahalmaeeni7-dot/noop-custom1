@@ -53,8 +53,8 @@
     },
     {
       "path": ".github/workflows/ios-layout.yml",
-      "bytes": 15286,
-      "sha256": "37b96bb3480ccf2a177b0cd476a0356e7f1dae64ca2ebfef4bc9f64485fb2135"
+      "bytes": 15535,
+      "sha256": "4cb876c691d790895d9e8d03d23c27372ab7d78aaa7b8259ce04f75152fc9acf"
     },
     {
       "path": ".gitignore",
@@ -2058,8 +2058,8 @@
     },
     {
       "path": "UITests/SetupFlowTests.swift",
-      "bytes": 16816,
-      "sha256": "99a81d7a22986fa9b3803335b6eb1dd3a1b77452ccd9f7d2421c63bedaca6f86"
+      "bytes": 17768,
+      "sha256": "7cf584719da8647a3c676bad7d80f2564a0fd3d19a6867981174551f4acf27ca"
     },
     {
       "path": "VALIDATION.json",

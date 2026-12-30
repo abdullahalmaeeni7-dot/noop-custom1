@@ -218,11 +218,13 @@ jobs:
               if flow_log.exists(): lines += flow_log.read_text(errors='replace').splitlines()
           errors = [line for line in lines if 'error:' in line or 'Undefined symbols' in line]
           root.joinpath('diagnostics.txt').write_text('\n'.join((errors or lines[-18:])[:24])[:20000] + '\n')
+          steps = [line for line in lines if line.startswith('    t = ') or line.startswith('Test Case') or 'error:' in line]
+          root.joinpath('flow-steps.txt').write_text('\n'.join(steps)[-200000:] + '\n')
           root.joinpath('run.json').write_text(json.dumps({'source':os.environ['GITHUB_SHA'],'run':os.environ['GITHUB_RUN_ID'],'capture_outcome':os.environ['CAPTURE_OUTCOME'],'images':[p.name for p in root.glob('*.png')]},indent=2))
           root.joinpath('README.md').write_text('# Native iOS layout review\n\nCapture outcome: ' + os.environ['CAPTURE_OUTCOME'] + '. Images, when present, are from the actual SwiftUI application in an isolated iPhone simulator. Review measurements are isolated simulator fixtures. Live photo captures use the system photo library, seeded with a still from the supplied intro video. Sensor and camera hardware were not exercised. See run.json and diagnostics.txt for the actual result.\n')
           PYTHON
           EVIDENCE_DIR=$(mktemp -d)
-          cp build/visual-review/README.md build/visual-review/run.json build/visual-review/diagnostics.txt "$EVIDENCE_DIR/"
+          cp build/visual-review/README.md build/visual-review/run.json build/visual-review/diagnostics.txt build/visual-review/flow-steps.txt "$EVIDENCE_DIR/"
           for EVIDENCE_FILE in build/visual-review/*.png build/visual-review/runtimes.json build/visual-review/setup-attachments.json build/visual-review/reference-attachments.json; do
             if [[ -f "$EVIDENCE_FILE" ]]; then cp "$EVIDENCE_FILE" "$EVIDENCE_DIR/"; fi
           done

@@ -61,13 +61,15 @@ final class SetupFlowTests: XCTestCase {
         capture("05-personal-home", app)
         app.buttons["homeTracker"].tap()
         XCTAssertTrue(app.navigationBars["DEVICE SETTINGS"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.otherElements["trackerHeartRatePanel"].exists || app.otherElements["trackerChartEmpty"].exists)
-        XCTAssertFalse(app.otherElements["trackerHeartRateChart"].exists, "An unpaired simulator must not fabricate a tracker chart.")
+        capture("06-device-status", app)
+        // SwiftUI puts a stack's identifier on the elements inside it, so the kind of element is not fixed.
+        XCTAssertTrue(anyElement("trackerHeartRatePanel", in: app).exists || anyElement("trackerChartEmpty", in: app).exists)
+        XCTAssertFalse(anyElement("trackerHeartRateChart", in: app).exists, "An unpaired simulator must not fabricate a tracker chart.")
         XCTAssertTrue(app.buttons["setupSearchTracker"].exists)
         XCTAssertFalse(app.staticTexts["CONNECTION DETAILS"].exists)
-        capture("06-device-status", app)
         app.buttons["ADVANCED"].tap()
         XCTAssertTrue(app.staticTexts["CONNECTION DETAILS"].waitForExistence(timeout: 5))
+        capture("18-tracker-advanced", app)
     }
 
     func testBArabicWelcomeHasTheSameSingleEntry() {
@@ -140,17 +142,28 @@ final class SetupFlowTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertTrue(save.isEnabled)
         save.tap()
-        let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Your confirmed sleep"), object: log)
-        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 5), .completed)
+        let closed = save.waitForNonExistence(timeout: 10)
+        capture("20-after-saving-sleep", app)
+        XCTAssertTrue(closed, "Saving must close the sleep log.")
+        // Home behind this page shows the saved night too, so look for the entry by its text.
+        let saved = app.buttons.matching(identifier: "sleepReviewEntry")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Your confirmed sleep")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        reveal(saved, in: app)
+        XCTAssertTrue(saved.isHittable)
         app.terminate()
         app.launch()
         XCTAssertTrue(ring.waitForExistence(timeout: 15))
         ring.tap()
-        reveal(log, in: app)
-        XCTAssertTrue(log.label.contains("Your confirmed sleep"))
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        reveal(saved, in: app)
+        XCTAssertTrue(saved.isHittable)
         capture("19-confirmed-sleep", app)
     }
 
+    private func anyElement(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<6 {
             if element.isHittable { return }
@@ -276,12 +289,14 @@ final class ReferenceFeatureTests: XCTestCase {
                 ]
                 for query in queries {
                     for tile in query.allElementsBoundByIndex {
-                        let bounds = tile.frame
+                        // The grid is still loading, so a tile listed a moment ago may be gone: skip it instead of failing.
+                        guard let shown = try? tile.snapshot() else { continue }
+                        let bounds = shown.frame
                         // Square thumbnails occupy a grid column. Header icons,
                         // controls and the underlying full-screen preview do not.
                         guard bounds.width >= 65, bounds.width <= app.frame.width * 0.54,
                               bounds.height >= 65, abs(bounds.width - bounds.height) <= 12,
-                              tile.isEnabled, tile.isHittable else { continue }
+                              shown.isEnabled, tile.exists, tile.isHittable else { continue }
                         tile.tap()
                         return
                     }
@@ -290,7 +305,7 @@ final class ReferenceFeatureTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.35))
         } while Date() < deadline
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        screenshot.name = "18-system-photo-picker-failure"
+        screenshot.name = "21-system-photo-picker-failure"
         screenshot.lifetime = .keepAlways
         add(screenshot)
         let hierarchy = XCTAttachment(string: app.debugDescription)
