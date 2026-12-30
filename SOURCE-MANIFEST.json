@@ -1858,8 +1858,8 @@
     },
     {
       "path": "Scripts/generate-project.py",
-      "bytes": 11294,
-      "sha256": "b254757f063391f8d71312f4550d2bfa6a1cd42d6acb337f802e6e00b599dc39"
+      "bytes": 14180,
+      "sha256": "dd8b566b873c0c247285f41ff9fbcfee4f65d038d1cda9ee0851a1d6c1a22d4b"
     },
     {
       "path": "Scripts/package-codemagic.py",
@@ -2383,13 +2383,13 @@
     },
     {
       "path": "WHOOP.xcodeproj/project.pbxproj",
-      "bytes": 23546,
-      "sha256": "c973c1893e746fa076cd69aaa8c273b05a7c37779f5c2f78339c89833fbe8f9b"
+      "bytes": 26823,
+      "sha256": "dc0e5551ecf575c3b7f135fd037ae29ff6cc815eaadeb4174c04109c7bded143"
     },
     {
       "path": "WHOOP.xcodeproj/xcshareddata/xcschemes/WHOOP.xcscheme",
-      "bytes": 2085,
-      "sha256": "c0ffabfac234e24874d7d29fe6d2766864c0398b7f765068bc4aafcd122317cc"
+      "bytes": 2803,
+      "sha256": "6b6970289c1a427996f4eec97730b699cd9aafdd2c41744c114e431c76700048"
     },
     {
       "path": "codemagic.yaml",
