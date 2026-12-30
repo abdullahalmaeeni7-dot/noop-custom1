@@ -113,8 +113,8 @@
     },
     {
       "path": "App/Pulse/PulseTrackerView.swift",
-      "bytes": 23077,
-      "sha256": "352d55cfdbcc83980660c235ec23c98d89aee8122722278b6d3926c119c9b1c0"
+      "bytes": 23094,
+      "sha256": "611d0c8705981e0e5c03fba65e4ee623e6a7ab6efb038e7efb3d7150b2e3110e"
     },
     {
       "path": "App/Resources/BrandColors.xcassets/Contents.json",
@@ -273,8 +273,8 @@
     },
     {
       "path": "App/Views/DetailViews.swift",
-      "bytes": 24376,
-      "sha256": "36f903ca084ab2c3b9349c7c5608fce9365c8c89566762e4b6e57e2c12d2f31c"
+      "bytes": 24387,
+      "sha256": "69c9fb2bc0d99a38e01d3293df2aa4894b233a92feab668289bc941eab6a6fd8"
     },
     {
       "path": "App/Views/HealthImportView.swift",

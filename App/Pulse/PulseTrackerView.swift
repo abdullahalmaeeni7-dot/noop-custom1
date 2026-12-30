@@ -351,7 +351,7 @@ struct TrackerHeartRatePanel: View {
                         .foregroundStyle(PulseColor.load).symbolSize(8)
                 }
                 .chartYScale(domain: max(0, (points.map(\.bpm).min() ?? 40) - 10)...((points.map(\.bpm).max() ?? 100) + 10))
-                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisValueLabel(format: .dateTime.hour().minute()) } }
+                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisValueLabel(format: localTimeFormat(.dateTime.hour().minute())) } }
                 .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) }
                 .frame(height: 160).accessibilityLabel(L10n.text("Recorded tracker heart rate over the last 24 hours"))
                 .accessibilityIdentifier("trackerHeartRateChart")

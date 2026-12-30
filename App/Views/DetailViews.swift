@@ -25,7 +25,7 @@ struct MetricDetailView: View {
         }.background { WhoopBackground() }
             .alert(L10n.text("About this score"), isPresented: $showingInformation) {
                 Button(L10n.text("Done"), role: .cancel) { }
-            } message: { Text(L10n.text(metric.description + " It is calculated on this iPhone from your tracker’s readings, so it can differ from the official app. A score you imported from WHOOP is always shown as it was recorded.")) }
+            } message: { Text(L10n.text(metric.description) + L10n.text(" It is calculated on this iPhone from your tracker’s readings, so it can differ from the official app. A score you imported from WHOOP is always shown as it was recorded.")) }
     }
     private var content: some View {
                 VStack(spacing: 23) {
