@@ -82,8 +82,22 @@ struct SectionHeading: View {
 struct SourceBadge: View {
     let day: DailySnapshot
     var isEmpty = false
-    private var label: String { isEmpty ? "NO DAY DATA" : (day.tracker != nil ? "FROM YOUR TRACKER" : "IMPORTED DATA") }
-    private var symbol: String { isEmpty ? "calendar.badge.exclamationmark" : (day.tracker != nil ? "sensor.tag.radiowaves.forward" : "arrow.down.doc") }
+    private var label: String {
+        if isEmpty { return "NO DAY DATA" }
+        switch day.origin {
+        case .tracker: return "FROM YOUR TRACKER"
+        case .imported: return "IMPORTED DATA"
+        case .logged: return "LOGGED BY YOU"
+        }
+    }
+    private var symbol: String {
+        if isEmpty { return "calendar.badge.exclamationmark" }
+        switch day.origin {
+        case .tracker: return "sensor.tag.radiowaves.forward"
+        case .imported: return "arrow.down.doc"
+        case .logged: return "pencil"
+        }
+    }
     private var color: Color { isEmpty ? WColor.muted : WColor.blue }
     var body: some View {
         Label(L10n.text(label), systemImage: symbol)

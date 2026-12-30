@@ -53,8 +53,8 @@
     },
     {
       "path": ".github/workflows/ios-layout.yml",
-      "bytes": 15535,
-      "sha256": "4cb876c691d790895d9e8d03d23c27372ab7d78aaa7b8259ce04f75152fc9acf"
+      "bytes": 15786,
+      "sha256": "faa71429ccb67d723925df232d94aa695e3b27958c7e393431c94e2840be1e46"
     },
     {
       "path": ".gitignore",
@@ -333,8 +333,8 @@
     },
     {
       "path": "App/Views/Theme.swift",
-      "bytes": 12124,
-      "sha256": "19a8beaa7259032fe90aa3270f09b114b99e7ff6b37a2ce6a619319d8622b3d6"
+      "bytes": 12399,
+      "sha256": "67e4cfd46811ff95dce29cd70bf739f1e23257f255d1da1fbd8184128e5cd14e"
     },
     {
       "path": "App/Views/WorkoutView.swift",
@@ -443,8 +443,8 @@
     },
     {
       "path": "Core/Resources/arabic.json",
-      "bytes": 83108,
-      "sha256": "958ffd3eab708e7caae6ecb33df75a060ad1075d38b9ff97b7d72fe576c0652e"
+      "bytes": 83154,
+      "sha256": "55a1812a36877467984b803ca8565c2c9d78768f8a38e5bdc63090c830cf07b6"
     },
     {
       "path": "Core/Resources/strain-lookup.json",
@@ -478,8 +478,8 @@
     },
     {
       "path": "Core/TrackerDayRecord.swift",
-      "bytes": 5398,
-      "sha256": "74dd273b46266187e034ad420bcfa61173f12728371f12a8636244eb6f89c01f"
+      "bytes": 6136,
+      "sha256": "9364f6719e9da5c57ec5bdcb4b6e7272c6ab7b718d1204a6a81753fc90eece15"
     },
     {
       "path": "DISCLAIMER.md",
@@ -1968,8 +1968,8 @@
     },
     {
       "path": "Tests/WHOOPCoreTests/TrackerDayRecordTests.swift",
-      "bytes": 4433,
-      "sha256": "35cd414039ac4448a7b5431a5dbc83ec34d3a130784af9a596d11397e258b60c"
+      "bytes": 5434,
+      "sha256": "e595a4578cc5c64132805878a9e41f159d1f40372e9644f57249281f2549a98c"
     },
     {
       "path": "Tests/WHOOPTrackerTests/ConnectionTests.swift",
@@ -2058,8 +2058,8 @@
     },
     {
       "path": "UITests/SetupFlowTests.swift",
-      "bytes": 17768,
-      "sha256": "7cf584719da8647a3c676bad7d80f2564a0fd3d19a6867981174551f4acf27ca"
+      "bytes": 17329,
+      "sha256": "a8dc3666bd61bc54b58043a7dd77132edb473fc2ede9e5578d56736a9d900008"
     },
     {
       "path": "VALIDATION.json",

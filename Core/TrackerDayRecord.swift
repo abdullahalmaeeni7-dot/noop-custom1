@@ -57,7 +57,22 @@ public struct TrackerDayRecord: Codable, Equatable, Sendable {
     }
 }
 
+/// Where the scores of a shown day come from.
+public enum DayOrigin: Equatable, Sendable { case tracker, imported, logged }
+
 extension DailySnapshot {
+    /// Read on the day as shown (`combined`): an imported score that replaced the band's makes the day an imported one.
+    public var origin: DayOrigin {
+        if let tracker {
+            return recovery == tracker.recovery && strain == tracker.strain && sleepPerformance == tracker.sleepPerformance ? .tracker : .imported
+        }
+        guard confirmedSleep != nil else { return .imported }
+        var logged = DailySnapshot.empty(on: date, source: source)
+        logged.confirmedSleep = confirmedSleep
+        logged.heartRates = heartRates
+        return self == logged ? .logged : .imported
+    }
+
     /// The day as the screens show it. Scores from an imported WHOOP day win; the band supplies everything else.
     public var combined: DailySnapshot {
         guard let tracker else { return self }

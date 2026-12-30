@@ -26,6 +26,25 @@ final class TrackerDayRecordTests: XCTestCase {
         XCTAssertEqual(shown.combined, shown)
     }
 
+    func testShownDaySaysWhereItsScoresComeFrom() {
+        var band = DailySnapshot.empty(on: date)
+        band.tracker = measured()
+        XCTAssertEqual(band.combined.origin, .tracker)
+        band.steps = 9_000
+        XCTAssertEqual(band.combined.origin, .tracker, "Apple Health steps do not change whose scores are shown.")
+        band.recovery = 88
+        XCTAssertEqual(band.combined.origin, .imported)
+
+        var night = DailySnapshot.empty(on: date)
+        night.confirmedSleep = ConfirmedSleep(start: date.addingTimeInterval(-3_600), end: date.addingTimeInterval(7 * 3_600), timeZone: TimeZone(identifier: "UTC")!)
+        XCTAssertEqual(night.combined.origin, .logged)
+        night.heartRates = [HeartRateSample(timestamp: date, bpm: 60, trackerRecorded: true)]
+        XCTAssertEqual(night.combined.origin, .logged)
+        night.recovery = 50
+        XCTAssertEqual(night.combined.origin, .imported)
+        XCTAssertEqual(DailySnapshot.empty(on: date).origin, .imported)
+    }
+
     func testImportedWhoopScoresWinAndGapsAreFilled() {
         var day = DailySnapshot.empty(on: date)
         day.recovery = 88; day.sleepMinutes = 455; day.sleepNeededMinutes = 500; day.hrv = 92

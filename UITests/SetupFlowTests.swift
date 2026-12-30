@@ -123,7 +123,10 @@ final class SetupFlowTests: XCTestCase {
         displayedDay(previous, in: app).tap()
         app.navigationBars["Live Controls"].buttons["Done"].tap()
         app.buttons["closeLive"].tap()
+        // A tap while the camera is still sliding away lands on neither screen.
+        XCTAssertTrue(app.buttons["closeLive"].waitForNonExistence(timeout: 5))
         app.buttons["tab-home"].tap()
+        XCTAssertTrue(app.buttons["openRecoveryCalendar"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["openRecoveryCalendar"].label.contains("TODAY"), "Live's recorded date must not change Home's date.")
     }
 
@@ -145,6 +148,8 @@ final class SetupFlowTests: XCTestCase {
         let closed = save.waitForNonExistence(timeout: 10)
         capture("20-after-saving-sleep", app)
         XCTAssertTrue(closed, "Saving must close the sleep log.")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "LOGGED BY YOU")).firstMatch.exists,
+                      "A night the wearer logged is not imported data.")
         // Home behind this page shows the saved night too, so look for the entry by its text.
         let saved = app.buttons.matching(identifier: "sleepReviewEntry")
             .matching(NSPredicate(format: "label CONTAINS %@", "Your confirmed sleep")).firstMatch
@@ -265,45 +270,27 @@ final class ReferenceFeatureTests: XCTestCase {
         capture("14-live-resized-recovery-photo", app)
     }
 
-    /// PhotosUI can present its first-use sheet or expose the thumbnail grid
-    /// through an out-of-process accessibility tree on different iOS releases.
+    /// The picker belongs to the system and describes its thumbnails differently on every iOS release,
+    /// so this taps where one always is and lets the app show whether a photo came back.
     private func selectImportedPhoto(in app: XCUIApplication) throws {
-        let picker = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow.photospicker")
-        let photoLabel = NSPredicate(format: "label BEGINSWITH[c] %@ OR label CONTAINS[c] %@", "Photo,", "review-photo")
-        let deadline = Date().addingTimeInterval(25)
-        repeat {
-            var hosts = [app]
-            if picker.state == .runningForeground { hosts.append(picker) }
-            for host in hosts {
-                let welcome = host.buttons["Continue"]
-                if welcome.exists && welcome.isHittable {
-                    welcome.tap()
-                    continue
-                }
-                let queries = [
-                    host.descendants(matching: .any).matching(photoLabel),
-                    host.collectionViews.cells,
-                    host.scrollViews.images,
-                    host.scrollViews.buttons,
-                    host.images
-                ]
-                for query in queries {
-                    for tile in query.allElementsBoundByIndex {
-                        // The grid is still loading, so a tile listed a moment ago may be gone: skip it instead of failing.
-                        guard let shown = try? tile.snapshot() else { continue }
-                        let bounds = shown.frame
-                        // Square thumbnails occupy a grid column. Header icons,
-                        // controls and the underlying full-screen preview do not.
-                        guard bounds.width >= 65, bounds.width <= app.frame.width * 0.54,
-                              bounds.height >= 65, abs(bounds.width - bounds.height) <= 12,
-                              shown.isEnabled, tile.exists, tile.isHittable else { continue }
-                        tile.tap()
-                        return
-                    }
-                }
-            }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.35))
-        } while Date() < deadline
+        let gallery = app.buttons["Choose a saved photo"]
+        func wait(untilHittable expected: Bool, seconds: TimeInterval) -> Bool {
+            let deadline = Date().addingTimeInterval(seconds)
+            repeat {
+                if (gallery.exists && gallery.isHittable) == expected { return true }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            } while Date() < deadline
+            return false
+        }
+        _ = wait(untilHittable: false, seconds: 10)
+        for _ in 0..<4 {
+            RunLoop.current.run(until: Date().addingTimeInterval(3))
+            let welcome = app.buttons["Continue"]
+            if welcome.exists && welcome.isHittable { welcome.tap(); continue }
+            // The first column, below the privacy note when there is one and in the second row when there is not.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.165, dy: 0.44)).tap()
+            if wait(untilHittable: true, seconds: 8) { return }
+        }
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "21-system-photo-picker-failure"
         screenshot.lifetime = .keepAlways
