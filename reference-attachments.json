@@ -1,0 +1,221 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "290EF1B8-1CFA-489B-817F-6631A11D1402.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "10-health-measurements_0_DF5B9F5D-B79D-43C4-A912-8B9FE4050A0E.png",
+        "timestamp" : 1798604196.165
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "486F4CC4-21E2-44B7-A195-C9C0EE1776F0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "09-sleep-stages_0_F219A527-5123-43C9-948C-AE24AE67935A.png",
+        "timestamp" : 1798604181.117
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "373B7B2B-FB00-4F5C-B759-0037D8CEF74B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "08-colored-recovery-calendar_0_21A79C98-8DCC-440F-83D3-9FDEB1BCD809.png",
+        "timestamp" : 1798604169.957
+      }
+    ],
+    "testIdentifier" : "ReferenceFeatureTests/testRecoveryCalendarSleepStagesAndHealthMeasurements()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/ReferenceFeatureTests/testRecoveryCalendarSleepStagesAndHealthMeasurements"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "CB80E59E-962E-4717-A2D3-1F5081DE300A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for local.whoop_0_DF335FA0-7682-4C89-8583-85862680B6B8.reconstruction",
+        "timestamp" : 1798604338.378
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "400F434B-556D-481F-8D53-443BA8E46658",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.18.58 AM",
+        "timestamp" : 1798604338.379
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "D53D3CBF-62A2-4627-A583-9F1BB330DE64",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.18 AM",
+        "timestamp" : 1798604238.765
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "0D821BCA-20D7-430D-8972-AD20C3CCE214",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.17.19 AM",
+        "timestamp" : 1798604239.112
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "755291DE-08E3-4E2B-AF95-C52CCA1AF117",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.17.16 AM",
+        "timestamp" : 1798604236.186
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "65D4EC20-5BB0-4B2F-AFDC-D2B030F9798A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.11 AM",
+        "timestamp" : 1798604231.599
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "F346A91B-74EC-40E3-A8B2-D21BEA3D8BCE",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.17.11 AM",
+        "timestamp" : 1798604231.942
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "A08E7DF8-6D45-4339-8307-981784D57767.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "17-more_0_23944C1E-1077-4F3D-AEB0-6B7634DFD28E.png",
+        "timestamp" : 1798604228.925
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "4163A151-7C5A-45F5-BEC3-3C6FD0B43F4D",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.07 AM",
+        "timestamp" : 1798604227.329
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "E95C0DA6-752A-41DC-9E20-5CCBFEC6FBBB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.05 AM",
+        "timestamp" : 1798604225.075
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "015F706A-7D81-4BDE-8A8A-715BF4080790",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.17.05 AM",
+        "timestamp" : 1798604225.425
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "A830B437-AA54-40AB-9060-6EFEC8261964.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "16-nutrition_0_09B59E2B-CC0F-47B2-9B87-5E602F0D1E3A.png",
+        "timestamp" : 1798604224.342
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "E2BD47C9-1C63-45FD-A6D6-B68A540F2F11",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.02 AM",
+        "timestamp" : 1798604222.666
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "6ABDCD97-0DE0-48B2-8CA3-9899E23C88F5",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.17.00 AM",
+        "timestamp" : 1798604220.328
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "7FB7DBCB-C46A-4FEA-9C18-C4AA734BE84F",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.17.00 AM",
+        "timestamp" : 1798604220.658
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "CB976948-DCA2-43E0-A95D-292B6CF4A8AF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "15-health_0_239C3C01-9D72-4D02-A907-474F082C31FB.png",
+        "timestamp" : 1798604219.986
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "DF5434E5-E633-43F8-B6A8-A35F0E24BEC5",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-30 at 04.16.56 AM",
+        "timestamp" : 1798604216.779
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "A052DEC1-24AB-4EA4-A201-4226983BA3F8.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-30 at 04.16.37 AM.mp4",
+        "timestamp" : 1798604197.127
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "53B1935E-90AB-4152-BEC4-09CF95FE4156.txt",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "App UI hierarchy for local.whoop_0_2A56419E-181F-4744-8A81-11D74FE01928.reconstruction",
+        "timestamp" : 1798604356.892
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4796F90E-41DB-4A71-840F-0C2DEEDDCC7D",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "3AD3CB66-B472-4BD0-9174-2FDB0197E953",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-30 at 04.19.16 AM",
+        "timestamp" : 1798604356.892
+      }
+    ],
+    "testIdentifier" : "ReferenceFeatureTests/testSavedPhotoOverlaysAndPrimaryTabs()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/ReferenceFeatureTests/testSavedPhotoOverlaysAndPrimaryTabs"
+  }
+]
