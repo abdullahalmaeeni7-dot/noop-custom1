@@ -1,0 +1,1 @@
+/Users/runner/work/noop-custom1/noop-custom1/UITests/SetupFlowTests.swift:279: error: -[WHOOPUITests.ReferenceFeatureTests testSavedPhotoOverlaysAndPrimaryTabs] : XCTAssertTrue failed - The controls must open while a saved photo is shown.
