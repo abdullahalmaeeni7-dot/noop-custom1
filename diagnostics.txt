@@ -1,0 +1,18 @@
+Test Case '-[WHOOPUITests.SetupFlowTests testDConfirmSleepPersistsAcrossRelaunch]' passed (32.563 seconds).
+Test Suite 'SetupFlowTests' passed at 2026-12-30 12:09:37.209.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 158.973 (158.977) seconds
+Test Suite 'WHOOPUITests.xctest' passed at 2026-12-30 12:09:37.210.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 158.973 (158.979) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 12:09:37.211.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 158.973 (158.980) seconds
+Resolve Package Graph
+2026-12-30 12:09:38.923 xcodebuild[42513:114178] [MT] IDETestOperationsObserverDebug: 173.367 elapsed -- Testing started completed.
+2026-12-30 12:09:38.923 xcodebuild[42513:114178] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 12:09:38.923 xcodebuild[42513:114178] [MT] IDETestOperationsObserverDebug: 173.367 sec, +173.367 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/noop-custom1/noop-custom1/build/visual-review/setup-flow.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

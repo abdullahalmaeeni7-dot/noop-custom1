@@ -1,0 +1,134 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "6EEE24BF-51BD-4AB2-ADA9-AC7AC44F8A6B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "18-tracker-advanced_0_ED5545C8-ED04-46A0-AAC4-EEC48F97F9CD.png",
+        "timestamp" : 1798632494.928
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "532D8106-8D98-47E3-A3CE-06D0D520B5F6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "06-device-status_0_C932C658-6699-4D56-AA6B-46B74B7AAC59.png",
+        "timestamp" : 1798632488.737
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "53353577-23B5-4776-81CE-2B71C93A1783.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "05-personal-home_0_424F1F4C-F63E-4B3A-84C7-C05E8EB004E6.png",
+        "timestamp" : 1798632485.427
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "92104A0F-3038-4356-86C7-C98F132F4ACF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "04-export_0_FF90BD60-2486-45B6-A308-A5A148F9669B.png",
+        "timestamp" : 1798632480.819
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "7C508794-2C4B-480B-9AAB-2368041ACBF6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "03-sync-and-import_0_FB91BE18-8FB0-4AA1-A120-E34D4A7420E6.png",
+        "timestamp" : 1798632473.859
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "F5D5B9F4-E130-4860-A9B6-366982C2FE37.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "02-pairing_0_D46B8261-816D-4388-9516-8F5F72DC124B.png",
+        "timestamp" : 1798632457.369
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "6514DD27-C053-42DC-9DC0-2D9A33E04C2C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "01-welcome_0_B8E05292-C0CA-4587-9E4C-B5ADA25B4301.png",
+        "timestamp" : 1798632432.41
+      }
+    ],
+    "testIdentifier" : "SetupFlowTests/testAFirstLaunchPairsThenOffersImportAndExport()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/SetupFlowTests/testAFirstLaunchPairsThenOffersImportAndExport"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "086CBA52-52F2-40CB-8E8D-1B15DAF9EC22.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "07-arabic-welcome_0_D7FEC149-AA81-4F01-A32E-B94CB3134099.png",
+        "timestamp" : 1798632504.678
+      }
+    ],
+    "testIdentifier" : "SetupFlowTests/testBArabicWelcomeHasTheSameSingleEntry()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/SetupFlowTests/testBArabicWelcomeHasTheSameSingleEntry"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "97CBCDF6-05D3-4FCB-A966-FF5BF7B29E9C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "12-live-adjusted-recovery_0_E6B0EC03-F030-47FD-97A7-5B050A39922B.png",
+        "timestamp" : 1798632532.139
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "F6DC6484-25DA-4053-8543-020B4D243E6A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "11-live-size-controls_0_FE6271ED-82FE-4AFB-B524-D4B747276DA4.png",
+        "timestamp" : 1798632527.514
+      }
+    ],
+    "testIdentifier" : "SetupFlowTests/testCCalendarAndLiveLayoutKeepHomeOnToday()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/SetupFlowTests/testCCalendarAndLiveLayoutKeepHomeOnToday"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "643C43B2-507E-4026-A00B-2F25353A4590.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "19-confirmed-sleep_0_0DCE3900-FB57-49C4-840B-250B510C79DE.png",
+        "timestamp" : 1798632576.864
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "EB676492-456E-4E42-A8C0-9E6683E9B61A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "20-after-saving-sleep_0_8D43D7BD-920D-4A0E-B099-DCC4AE7AA6EA.png",
+        "timestamp" : 1798632559.49
+      }
+    ],
+    "testIdentifier" : "SetupFlowTests/testDConfirmSleepPersistsAcrossRelaunch()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/SetupFlowTests/testDConfirmSleepPersistsAcrossRelaunch"
+  }
+]

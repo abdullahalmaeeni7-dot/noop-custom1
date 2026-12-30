@@ -1,0 +1,104 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "FA81FE8B-CB92-459B-8C59-F5F74349DFB7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "10-health-measurements_0_EFF4155D-21FF-4312-9511-901776378D87.png",
+        "timestamp" : 1798632246.931
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "322C9C6A-4D4B-440C-81CD-2567F80BAA54.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "09-sleep-stages_0_27BDF10B-72AA-443F-9FAA-00053A2054DA.png",
+        "timestamp" : 1798632237.074
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "FC018A3F-47AB-4BF7-9CDF-94440D5C270C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "08-colored-recovery-calendar_0_25DEDB95-D1B5-4330-A53F-6BED24C91FBA.png",
+        "timestamp" : 1798632230.864
+      }
+    ],
+    "testIdentifier" : "ReferenceFeatureTests/testRecoveryCalendarSleepStagesAndHealthMeasurements()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/ReferenceFeatureTests/testRecoveryCalendarSleepStagesAndHealthMeasurements"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "76CA0C8F-82AD-4298-B6B5-537D2252AFFF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "25-photo-ready-to-share_0_7C696B09-3DA6-4E7C-8E26-A885DBCEDCAF.png",
+        "timestamp" : 1798632303.22
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "5924532D-A2EE-4BA5-B8D3-F4B5961F6659.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "14-live-resized-recovery-photo_0_CAFFAF36-F5AE-4F12-95CB-A5C32EA426B2.png",
+        "timestamp" : 1798632299.813
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "EC795DF7-043B-4452-91FA-9D54373EE67B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "22-controls-with-photo_0_B58B9C9F-073E-44BF-BCB7-FC24AE2C78D0.png",
+        "timestamp" : 1798632293.429
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "503D3E80-8303-4A2D-9E8D-6ACBFB3BF421.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "13-live-overview-photo_0_1D41CE88-011D-4CBD-92CB-6CBDB771F21E.png",
+        "timestamp" : 1798632289.186
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "DCB5F315-82C3-4D14-8A9A-83D44F15C790.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "17-more_0_7D753168-DEC7-44B5-8987-A4D83AD1CF1D.png",
+        "timestamp" : 1798632265.315
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "23FC19FB-EA15-494E-BF82-DD0F95329278.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "16-nutrition_0_34548597-B3E7-4BB3-AF0F-F8A131A82EEB.png",
+        "timestamp" : 1798632262.451
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "283F6012-ED07-4C92-8F5C-1AFE279F5A64",
+        "deviceName" : "WHOOP isolated layout review",
+        "exportedFileName" : "7A7EE48C-F87A-42DF-9746-51C4401A5028.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "15-health_0_FA6C8465-EF74-4A39-8848-D6BA12ECC294.png",
+        "timestamp" : 1798632259.647
+      }
+    ],
+    "testIdentifier" : "ReferenceFeatureTests/testSavedPhotoOverlaysAndPrimaryTabs()",
+    "testIdentifierURL" : "test://com.apple.xcode/WHOOP/WHOOPUITests/ReferenceFeatureTests/testSavedPhotoOverlaysAndPrimaryTabs"
+  }
+]
